@@ -17,9 +17,9 @@
 
   const ROOMS = {
     desk: { icon: '📖', name: '서재 데스크', sub: '창가 스탠드 아래, 책과 노트가 놓인 현정님 자리예요. 까미가 옆 의자에서 기다리고 있어요.', status: '조명 켜짐', goto: 'status', cta: '비서현황 보기' },
-    meeting: { icon: '☕', name: '회의실', sub: '둥근 원목 테이블과 핑크 체어. 지시와 대화를 남기는 방이에요.', status: '테이블 6석', goto: 'meeting', cta: '회의실 들어가기' },
+    meeting: { icon: '☕', name: '회의실', sub: '둥근 원목 테이블과 세이지 그린 체어. 지시와 대화를 남기는 방이에요.', status: '테이블 6석', goto: 'meeting', cta: '회의실 들어가기' },
     workroom: { icon: '🗂', name: '작업실', sub: '노트북과 서류가 놓인 작업 데스크. 오늘 할 일이 이곳에 모여 있어요.', status: '', goto: 'workroom', cta: '작업실 들어가기' },
-    lounge: { icon: '🌸', name: '라운지', sub: '핑크 벨벳 소파와 둥근 카펫, 따뜻한 스탠드 조명. 잠깐 쉬어가는 자리예요.', status: '따뜻한 조명', goto: 'status', cta: '메모 남기기' }
+    lounge: { icon: '🌸', name: '라운지', sub: '세이지 그린 소파와 노란 쿠션, 초록 화분이 가득한 라운지. 잠깐 쉬어가는 자리예요.', status: '따뜻한 조명', goto: 'status', cta: '메모 남기기' }
   };
 
   const COLS = [

@@ -18,7 +18,7 @@
   <ellipse cx="73" cy="63" rx="5.1" ry="6.5" fill="#4A3229"/>
   <circle cx="48.8" cy="60.4" r="1.7" fill="#FFFDF8"/>
   <circle cx="74.8" cy="60.4" r="1.7" fill="#FFFDF8"/>
-  <ellipse cx="34.5" cy="75" rx="6.4" ry="3.9" fill="#FF9DB0" opacity=".45"/>
-  <ellipse cx="85.5" cy="75" rx="6.4" ry="3.9" fill="#FF9DB0" opacity=".45"/>
+  <ellipse cx="34.5" cy="75" rx="6.4" ry="3.9" fill="#FFB37A" opacity=".45"/>
+  <ellipse cx="85.5" cy="75" rx="6.4" ry="3.9" fill="#FFB37A" opacity=".45"/>
   <path d="M55 76.4c2.6 4.1 7.4 4.1 10 0" stroke="#4A3229" stroke-width="3.1" fill="none" stroke-linecap="round"/>
 </svg>
