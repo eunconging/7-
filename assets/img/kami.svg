@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="까미">
+  <defs>
+    <radialGradient id="kamiBody" cx="38%" cy="26%" r="82%">
+      <stop offset="0%" stop-color="#FFEDB4"/>
+      <stop offset="58%" stop-color="#FFD86E"/>
+      <stop offset="100%" stop-color="#F5BF3F"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="60" cy="105" rx="29" ry="4.6" fill="#C08A55" opacity=".18"/>
+  <path d="M60 17c25.4 0 39.5 19.6 39.5 44.4 0 23.6-16.6 39.4-39.5 39.4S20.5 85 20.5 61.4C20.5 36.6 34.6 17 60 17Z" fill="url(#kamiBody)"/>
+  <g stroke="#E7A637" stroke-width="4" stroke-linecap="round" fill="none" opacity=".95">
+    <path d="M60 7.5v5.2"/>
+    <path d="M48.5 17.6c7.6-3.8 15.4-3.8 23 0"/>
+    <path d="M60 15.4 51.8 23.6"/>
+    <path d="M60 15.4 68.2 23.6"/>
+  </g>
+  <ellipse cx="47" cy="63" rx="5.1" ry="6.5" fill="#4A3229"/>
+  <ellipse cx="73" cy="63" rx="5.1" ry="6.5" fill="#4A3229"/>
+  <circle cx="48.8" cy="60.4" r="1.7" fill="#FFFDF8"/>
+  <circle cx="74.8" cy="60.4" r="1.7" fill="#FFFDF8"/>
+  <ellipse cx="34.5" cy="75" rx="6.4" ry="3.9" fill="#FF9DB0" opacity=".45"/>
+  <ellipse cx="85.5" cy="75" rx="6.4" ry="3.9" fill="#FF9DB0" opacity=".45"/>
+  <path d="M55 76.4c2.6 4.1 7.4 4.1 10 0" stroke="#4A3229" stroke-width="3.1" fill="none" stroke-linecap="round"/>
+</svg>

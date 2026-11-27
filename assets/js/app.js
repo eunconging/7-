@@ -1,0 +1,495 @@
+/* 현정 오피스 — local-first 오피스 앱 */
+(() => {
+  'use strict';
+
+  const KEY = 'hyeonjeong-office:v1';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const HOUR = 3600000;
+
+  const KAMI = {
+    waiting: { label: '대기 중', badge: '까미 대기 중', title: '까미, 서재에서 대기 중이에요', note: '서재에서 책 읽으며 대기 중이에요. 지시만 기다릴게요!' },
+    working: { label: '작업 중', badge: '까미 작업 중', title: '까미, 지금 집중해서 작업 중이에요', note: '집중해서 일하는 중이에요. 급한 일은 회의실에 남겨 주세요.' },
+    resting: { label: '휴식 중', badge: '까미 휴식 중', title: '까미, 잠깐 쉬고 있어요', note: '따뜻한 차 한 잔 마시며 쉬는 중이에요. 곧 돌아올게요.' }
+  };
+
+  const ROOMS = {
+    desk: { icon: '📖', name: '서재 데스크', sub: '창가 스탠드 아래, 책과 노트가 놓인 현정님 자리예요. 까미가 옆 의자에서 기다리고 있어요.', status: '조명 켜짐', goto: 'status', cta: '비서현황 보기' },
+    meeting: { icon: '☕', name: '회의실', sub: '둥근 원목 테이블과 핑크 체어. 지시와 대화를 남기는 방이에요.', status: '테이블 6석', goto: 'meeting', cta: '회의실 들어가기' },
+    workroom: { icon: '🗂', name: '작업실', sub: '노트북과 서류가 놓인 작업 데스크. 오늘 할 일이 이곳에 모여 있어요.', status: '', goto: 'workroom', cta: '작업실 들어가기' },
+    lounge: { icon: '🌸', name: '라운지', sub: '핑크 벨벳 소파와 둥근 카펫, 따뜻한 스탠드 조명. 잠깐 쉬어가는 자리예요.', status: '따뜻한 조명', goto: 'status', cta: '메모 남기기' }
+  };
+
+  const COLS = [
+    { id: 'todo', name: '대기', next: 'doing', action: '시작' },
+    { id: 'doing', name: '진행 중', next: 'done', action: '완료' },
+    { id: 'done', name: '완료', next: 'todo', action: '되돌리기' }
+  ];
+
+  const now = Date.now();
+
+  function defaults() {
+    return {
+      version: 1,
+      room: 'desk',
+      kami: { status: 'waiting' },
+      tasks: [
+        { id: uid(), title: '블로그 글 3편 초안 다듬기', tag: '블로그', status: 'todo', createdAt: now - 5 * HOUR },
+        { id: uid(), title: '건강검진 예약 날짜 확인', tag: '건강', status: 'todo', createdAt: now - 4 * HOUR },
+        { id: uid(), title: '신혼여행 항공권 비교해보기', tag: '여행', status: 'todo', createdAt: now - 3 * HOUR },
+        { id: uid(), title: '월세 이체 내역 확인', tag: '생활', status: 'todo', createdAt: now - 2 * HOUR },
+        { id: uid(), title: '릴스 11월 콘텐츠 기획', tag: '콘텐츠', status: 'doing', createdAt: now - 26 * HOUR },
+        { id: uid(), title: '웨딩 체크리스트 정리', tag: '웨딩', status: 'doing', createdAt: now - 30 * HOUR },
+        { id: uid(), title: '구독 정리 목록 만들기', tag: '생활', status: 'done', createdAt: now - 50 * HOUR }
+      ],
+      memos: [
+        { id: uid(), text: '까미에게 블로그 초안 요청하기', done: false, createdAt: now - 2 * HOUR },
+        { id: uid(), text: '드레스 2부 피팅 날짜 정하기', done: false, createdAt: now - 6 * HOUR },
+        { id: uid(), text: '주말에 서재 조명 바꿔보기', done: true, createdAt: now - 28 * HOUR }
+      ],
+      chats: [
+        { id: uid(), from: 'kami', text: '어서 와요, 현정님. 오늘 서재 조명 다 켜 뒀어요. 창가 자리도 따뜻해요.', at: now - 40 * 60000 },
+        { id: uid(), from: 'kami', text: '할 일은 작업실에, 지시는 이 회의실에 남겨 주세요. 제가 하나씩 챙길게요.', at: now - 39 * 60000 }
+      ]
+    };
+  }
+
+  function normalize(raw) {
+    const base = defaults();
+    if (!raw || typeof raw !== 'object') return base;
+    const arr = (v) => (Array.isArray(v) ? v : []);
+    return {
+      version: 1,
+      room: ROOMS[raw.room] ? raw.room : 'desk',
+      kami: { status: KAMI[(raw.kami || {}).status] ? raw.kami.status : 'waiting' },
+      tasks: arr(raw.tasks).filter((t) => t && t.title).map((t) => ({
+        id: t.id || uid(),
+        title: String(t.title).slice(0, 120),
+        tag: String(t.tag || '기타').slice(0, 12),
+        status: ['todo', 'doing', 'done'].includes(t.status) ? t.status : 'todo',
+        createdAt: Number(t.createdAt) || Date.now()
+      })),
+      memos: arr(raw.memos).filter((m) => m && m.text).map((m) => ({
+        id: m.id || uid(),
+        text: String(m.text).slice(0, 200),
+        done: !!m.done,
+        createdAt: Number(m.createdAt) || Date.now()
+      })),
+      chats: arr(raw.chats).filter((c) => c && c.text).map((c) => ({
+        id: c.id || uid(),
+        from: c.from === 'user' ? 'user' : 'kami',
+        text: String(c.text).slice(0, 1500),
+        at: Number(c.at) || Date.now()
+      }))
+    };
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) return normalize(JSON.parse(raw));
+    } catch (e) { /* 저장소를 못 쓰면 기본값으로 시작 */ }
+    return defaults();
+  }
+
+  let state = load();
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { toast('이 브라우저에는 저장할 수 없어요'); }
+  }
+
+  /* ---------- helpers ---------- */
+  const timeFmt = new Intl.DateTimeFormat('ko-KR', { hour: 'numeric', minute: '2-digit' });
+  const fmtTime = (ts) => timeFmt.format(new Date(ts));
+  const dayFmt = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+  const counts = () => ({
+    todo: state.tasks.filter((t) => t.status === 'todo').length,
+    doing: state.tasks.filter((t) => t.status === 'doing').length,
+    done: state.tasks.filter((t) => t.status === 'done').length
+  });
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  /* ---------- tabs ---------- */
+  const TAB_NAMES = ['map', 'meeting', 'workroom', 'status'];
+  function switchTab(name, focus) {
+    if (!TAB_NAMES.includes(name)) name = 'map';
+    $$('.tab').forEach((btn) => {
+      const on = btn.dataset.tab === name;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+      if (on && focus) btn.focus();
+    });
+    $$('.panel').forEach((p) => {
+      const on = p.id === 'panel-' + name;
+      p.classList.toggle('active', on);
+      p.hidden = !on;
+    });
+    if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+    if (name === 'meeting') scrollChat();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- map ---------- */
+  function renderMap() {
+    const c = counts();
+    $('#statTodo').textContent = c.todo;
+    $('#statDoing').textContent = c.doing;
+    $('#statDone').textContent = c.done;
+    $('#statMemo').textContent = state.memos.filter((m) => !m.done).length;
+    $('#chipTaskCount').textContent = c.todo + c.doing;
+    $('#todayLabel').textContent = dayFmt.format(new Date());
+
+    const k = KAMI[state.kami.status];
+    $('#heroTitle').textContent = k.title;
+    $('#chipStatus').textContent = k.label;
+    $('#badgeText').textContent = k.badge;
+    $('#statusBadge').dataset.state = state.kami.status;
+
+    $$('.hotspot, .room-chip').forEach((b) => b.classList.toggle('on', b.dataset.room === state.room));
+    renderRoomDetail(c);
+  }
+
+  function renderRoomDetail(c) {
+    const room = ROOMS[state.room] || ROOMS.desk;
+    let status = room.status;
+    if (state.room === 'workroom') status = `대기 ${c.todo} · 진행 ${c.doing}`;
+    if (state.room === 'desk') status = KAMI[state.kami.status].label;
+    $('#roomDetail').innerHTML = `
+      <div class="rd-head">
+        <div>
+          <span class="kicker">지금 이 방</span>
+          <h3 class="rd-title">${room.icon} ${room.name}</h3>
+          <p class="rd-sub">${room.sub}</p>
+        </div>
+        <span class="rd-status"><i class="dot"></i>${esc(status)}</span>
+      </div>
+      <div class="rd-foot">
+        <span class="muted">방을 눌러 다른 곳도 둘러보세요</span>
+        <button class="btn" type="button" data-goto="${room.goto}">${room.cta} →</button>
+      </div>`;
+  }
+
+  /* ---------- chat ---------- */
+  function scrollChat() {
+    const log = $('#chatLog');
+    if (log) log.scrollTop = log.scrollHeight;
+  }
+
+  function kamiReply(text) {
+    const t = text;
+    let hint = '이 방은 기록용이라, 실제 처리는 앱에서 저에게 말해 주세요.';
+    if (/블로그|글|포스팅|원고/.test(t)) hint = '블로그 일이네요. 초안이 필요하면 앱에서 저에게 말해 주세요.';
+    else if (/병원|건강검진|예약|검진/.test(t)) hint = '예약 관련이면 앱에서 바로 확인해 드릴게요.';
+    else if (/결혼|웨딩|드레스|신혼|하객/.test(t)) hint = '웨딩 준비는 체크리스트로 같이 챙겨 볼게요.';
+    else if (/돈|세금|월세|구독|카드|연말정산/.test(t)) hint = '돈 관련은 놓치지 않게 챙겨 볼게요.';
+    else if (/운동|다이어트|승모근|자세/.test(t)) hint = '운동 기록도 같이 남겨 둘까요?';
+    return `적어 두었어요, 현정님. ${hint}`;
+  }
+
+  function renderChat() {
+    const log = $('#chatLog');
+    log.innerHTML = state.chats.map((m) => {
+      const meta = `<span class="meta">${fmtTime(m.at)}`;
+      if (m.from === 'user') {
+        return `<div class="msg user">
+          <div class="bubble">${esc(m.text)}<span class="meta">${fmtTime(m.at)}
+            <button type="button" class="mini" data-task-from="${m.id}">＋ 작업실</button>
+          </span></div>
+        </div>`;
+      }
+      return `<div class="msg kami">
+        <div class="av"><img src="assets/img/kami.svg" alt=""></div>
+        <div class="bubble">${esc(m.text)}<span class="meta">까미 · ${fmtTime(m.at)}</span></div>
+      </div>`;
+    }).join('');
+    scrollChat();
+  }
+
+  function addChat(from, text) {
+    state.chats.push({ id: uid(), from, text, at: Date.now() });
+    if (state.chats.length > 300) state.chats = state.chats.slice(-300);
+    save();
+    renderChat();
+    renderMap();
+  }
+
+  /* ---------- board ---------- */
+  function renderBoard() {
+    const board = $('#board');
+    board.innerHTML = COLS.map((col) => {
+      const items = state.tasks.filter((t) => t.status === col.id);
+      const list = items.length ? items.map((t) => `
+        <div class="task" data-status="${t.status}">
+          <div class="t">
+            <h4>${esc(t.title)}</h4>
+            <span class="tag">${esc(t.tag)}</span>
+          </div>
+          <div class="task-acts">
+            <button type="button" class="ibtn" data-action="next" data-id="${t.id}">${col.action}</button>
+            <button type="button" class="ibtn x" data-action="del" data-id="${t.id}" aria-label="할 일 삭제">×</button>
+          </div>
+        </div>`).join('') : `<p class="empty">${col.id === 'done' ? '아직 완료한 일이 없어요' : '비어 있어요'}</p>`;
+      return `<section class="col" data-col="${col.id}">
+        <div class="col-head"><i class="cdot"></i><h3>${col.name}</h3><span class="n">${items.length}</span></div>
+        ${list}
+      </section>`;
+    }).join('');
+    renderMap();
+  }
+
+  /* ---------- memos ---------- */
+  function renderMemos() {
+    const list = $('#memoList');
+    if (!state.memos.length) {
+      list.innerHTML = '<li class="empty">아직 메모가 없어요. 한 줄 적어 두면 제가 기억할게요.</li>';
+    } else {
+      list.innerHTML = state.memos.map((m) => `
+        <li class="memo-item ${m.done ? 'done' : ''}" data-id="${m.id}">
+          <button type="button" class="memo-check" data-action="toggle" aria-label="메모 완료 표시">✓</button>
+          <div class="memo-text">${esc(m.text)}<span class="memo-time">${fmtTime(m.createdAt)}</span></div>
+          <button type="button" class="memo-del" data-action="del" aria-label="메모 삭제">×</button>
+        </li>`).join('');
+    }
+    const left = state.memos.filter((m) => !m.done).length;
+    $('#memoCount').textContent = left ? `${left}개 남음` : '모두 정리됨';
+    renderMap();
+  }
+
+  function renderKami() {
+    $$('.segmented button').forEach((b) => b.classList.toggle('on', b.dataset.status === state.kami.status));
+    $('#kamiNote').textContent = KAMI[state.kami.status].note;
+    renderMap();
+  }
+
+  /* ---------- export / import ---------- */
+  function exportData() {
+    const payload = Object.assign({ app: '현정 오피스', exportedAt: new Date().toISOString() }, state);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `hyeonjeong-office-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('기록을 파일로 내보냈어요');
+  }
+
+  function importData(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (!data || typeof data !== 'object') throw new Error('empty');
+        state = normalize(data);
+        save();
+        renderAll();
+        toast('기록을 불러왔어요');
+      } catch (e) {
+        toast('파일을 읽지 못했어요. 내보낸 JSON인지 확인해 주세요');
+      }
+    };
+    reader.onerror = () => toast('파일을 읽지 못했어요');
+    reader.readAsText(file);
+  }
+
+  /* ---------- render all ---------- */
+  function renderAll() {
+    renderMap();
+    renderChat();
+    renderBoard();
+    renderMemos();
+    renderKami();
+  }
+
+  /* ---------- events ---------- */
+  $$('.tab').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const i = TAB_NAMES.indexOf(btn.dataset.tab);
+      const next = (i + (e.key === 'ArrowRight' ? 1 : -1) + TAB_NAMES.length) % TAB_NAMES.length;
+      switchTab(TAB_NAMES[next], true);
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    const goto = e.target.closest('[data-goto]');
+    if (goto) { switchTab(goto.dataset.goto); return; }
+
+    const roomBtn = e.target.closest('[data-room]');
+    if (roomBtn) {
+      state.room = roomBtn.dataset.room;
+      save();
+      renderMap();
+      return;
+    }
+
+    const taskBtn = e.target.closest('[data-task-from]');
+    if (taskBtn) {
+      const msg = state.chats.find((m) => m.id === taskBtn.dataset.taskFrom);
+      if (!msg) return;
+      const title = msg.text.replace(/\s+/g, ' ').trim().slice(0, 80);
+      const tag = /블로그|글|포스팅/.test(title) ? '블로그'
+        : /결혼|웨딩|드레스|신혼|하객/.test(title) ? '웨딩'
+        : /병원|건강|검진/.test(title) ? '건강'
+        : /여행|항공|숙소/.test(title) ? '여행'
+        : /돈|세금|월세|구독|카드/.test(title) ? '생활' : '기타';
+      state.tasks.unshift({ id: uid(), title, tag, status: 'todo', createdAt: Date.now() });
+      save();
+      renderBoard();
+      toast('작업실 할 일로 옮겼어요');
+      return;
+    }
+  });
+
+  $('#chipTasks').addEventListener('click', () => switchTab('workroom'));
+
+  // 회의실
+  const chatForm = $('#chatForm');
+  const chatInput = $('#chatInput');
+  chatInput.addEventListener('input', () => {
+    chatInput.style.height = 'auto';
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 110) + 'px';
+  });
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      chatForm.requestSubmit();
+    }
+  });
+  chatForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = chatInput.value.trim();
+    if (!text) return;
+    addChat('user', text);
+    chatInput.value = '';
+    chatInput.style.height = 'auto';
+
+    const log = $('#chatLog');
+    const typing = document.createElement('div');
+    typing.className = 'msg kami';
+    typing.id = 'typing';
+    typing.innerHTML = '<div class="av"><img src="assets/img/kami.svg" alt=""></div><div class="bubble">까미가 적는 중…</div>';
+    log.appendChild(typing);
+    scrollChat();
+
+    setTimeout(() => {
+      const t = $('#typing');
+      if (t) t.remove();
+      addChat('kami', kamiReply(text));
+    }, 620);
+  });
+
+  // 작업실
+  $('#taskForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('#taskInput');
+    const title = input.value.trim();
+    if (!title) return;
+    state.tasks.unshift({ id: uid(), title, tag: $('#taskTag').value, status: 'todo', createdAt: Date.now() });
+    save();
+    renderBoard();
+    input.value = '';
+    input.focus();
+    toast('할 일을 추가했어요');
+  });
+
+  $('#board').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const task = state.tasks.find((t) => t.id === btn.dataset.id);
+    if (!task) return;
+    if (btn.dataset.action === 'next') {
+      const col = COLS.find((c) => c.id === task.status);
+      task.status = col ? col.next : 'todo';
+      save();
+      renderBoard();
+      toast(`'${task.title.slice(0, 18)}' ${COLS.find((c) => c.id === task.status).name}으로 옮겼어요`);
+    } else if (btn.dataset.action === 'del') {
+      state.tasks = state.tasks.filter((t) => t.id !== task.id);
+      save();
+      renderBoard();
+      toast('할 일을 지웠어요');
+    }
+  });
+
+  // 메모
+  $('#memoForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('#memoInput');
+    const text = input.value.trim();
+    if (!text) return;
+    state.memos.unshift({ id: uid(), text, done: false, createdAt: Date.now() });
+    save();
+    renderMemos();
+    input.value = '';
+    toast('메모를 남겼어요');
+  });
+
+  $('#memoList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const li = btn.closest('[data-id]');
+    const memo = state.memos.find((m) => m.id === li.dataset.id);
+    if (!memo) return;
+    if (btn.dataset.action === 'toggle') {
+      memo.done = !memo.done;
+      save();
+      renderMemos();
+    } else if (btn.dataset.action === 'del') {
+      state.memos = state.memos.filter((m) => m.id !== memo.id);
+      save();
+      renderMemos();
+    }
+  });
+
+  // 비서 상태
+  $$('.segmented button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.kami.status = btn.dataset.status;
+      save();
+      renderKami();
+      toast(`까미 상태를 '${KAMI[btn.dataset.status].label}'(으)로 바꿨어요`);
+    });
+  });
+
+  // 데이터
+  $('#exportBtn').addEventListener('click', exportData);
+  $('#importBtn').addEventListener('click', () => $('#importFile').click());
+  $('#importFile').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) importData(file);
+    e.target.value = '';
+  });
+  $('#resetBtn').addEventListener('click', () => {
+    if (!confirm('모든 기록을 지우고 처음 상태로 돌아갈까요?')) return;
+    state = defaults();
+    save();
+    renderAll();
+    toast('처음 상태로 돌아갔어요');
+  });
+
+  window.addEventListener('hashchange', () => {
+    const name = location.hash.replace('#', '');
+    if (TAB_NAMES.includes(name)) switchTab(name);
+  });
+
+  /* ---------- boot ---------- */
+  renderAll();
+  switchTab(location.hash.replace('#', '') || 'map');
+})();
