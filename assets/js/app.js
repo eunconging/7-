@@ -121,7 +121,7 @@
   }
 
   /* ---------- tabs ---------- */
-  const TAB_NAMES = ['map', 'meeting', 'workroom', 'status'];
+  const TAB_NAMES = ['map', 'content', 'meeting', 'workroom', 'status'];
   function switchTab(name, focus) {
     if (!TAB_NAMES.includes(name)) name = 'map';
     $$('.tab').forEach((btn) => {
@@ -272,6 +272,48 @@
     renderMap();
   }
 
+  /* ---------- 콘텐츠 노트 메모 ---------- */
+  const CN_KEY = 'hyeonjeong-office:content-note:v1';
+  let cnNotes = loadCn();
+
+  function loadCn() {
+    try {
+      const raw = localStorage.getItem(CN_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter((n) => n && n.text).map((n) => ({
+        id: n.id || uid(),
+        text: String(n.text).slice(0, 120),
+        done: !!n.done,
+        at: Number(n.at) || Date.now()
+      }));
+    } catch (e) { return []; }
+  }
+
+  function saveCn() {
+    try { localStorage.setItem(CN_KEY, JSON.stringify(cnNotes)); }
+    catch (e) { toast('이 브라우저에는 저장할 수 없어요'); }
+  }
+
+  const cnDayFmt = new Intl.DateTimeFormat('ko-KR', { month: 'numeric', day: 'numeric' });
+
+  function renderContent() {
+    const list = $('#cnList');
+    if (!list) return;
+    if (!cnNotes.length) {
+      list.innerHTML = '<li class="empty">아직 메모가 없어요. 노트를 열기 전에 떠오른 소재를 한 줄 적어 두세요.</li>';
+    } else {
+      list.innerHTML = cnNotes.map((n) => `
+        <li class="memo-item ${n.done ? 'done' : ''}" data-cn="${n.id}">
+          <button type="button" class="memo-check" data-cn-action="toggle" aria-label="메모 완료 표시">✓</button>
+          <div class="memo-text">${esc(n.text)}<span class="memo-time"><span class="cn-date">${cnDayFmt.format(new Date(n.at))}</span>${fmtTime(n.at)}</span></div>
+          <button type="button" class="memo-del" data-cn-action="del" aria-label="메모 삭제">×</button>
+        </li>`).join('');
+    }
+    const left = cnNotes.filter((n) => !n.done).length;
+    $('#cnCount').textContent = left ? `${left}개 남음` : '모두 정리됨';
+  }
+
   /* ---------- export / import ---------- */
   function exportData() {
     const payload = Object.assign({ app: '현정 오피스', exportedAt: new Date().toISOString() }, state);
@@ -313,6 +355,7 @@
     renderBoard();
     renderMemos();
     renderKami();
+    renderContent();
   }
 
   /* ---------- events ---------- */
@@ -466,6 +509,38 @@
       renderKami();
       toast(`까미 상태를 '${KAMI[btn.dataset.status].label}'(으)로 바꿨어요`);
     });
+  });
+
+  // 콘텐츠 노트 메모
+  $('#cnForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('#cnInput');
+    const text = input.value.trim();
+    if (!text) return;
+    cnNotes.unshift({ id: uid(), text, done: false, at: Date.now() });
+    saveCn();
+    renderContent();
+    input.value = '';
+    input.focus();
+    toast('콘텐츠 메모를 남겼어요');
+  });
+
+  $('#cnList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cn-action]');
+    if (!btn) return;
+    const li = btn.closest('[data-cn]');
+    const note = cnNotes.find((n) => n.id === li.dataset.cn);
+    if (!note) return;
+    if (btn.dataset.cnAction === 'toggle') {
+      note.done = !note.done;
+      saveCn();
+      renderContent();
+    } else if (btn.dataset.cnAction === 'del') {
+      cnNotes = cnNotes.filter((n) => n.id !== note.id);
+      saveCn();
+      renderContent();
+      toast('메모를 지웠어요');
+    }
   });
 
   // 데이터

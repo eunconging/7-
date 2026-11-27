@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20261127c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261127d">
 </head>
 <body>
 <main class="app">
@@ -34,6 +34,10 @@
     <button class="tab" role="tab" id="tab-map" aria-controls="panel-map" aria-selected="true" data-tab="map">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.6 9 4l6 2.6L21 4v13.4L15 20l-6-2.6L3 20Z"/><path d="M9 4v13.4M15 6.6V20"/></svg>
       오피스 맵
+    </button>
+    <button class="tab" role="tab" id="tab-content" aria-controls="panel-content" aria-selected="false" data-tab="content" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4.2h9.2l4 4v11.6a1.6 1.6 0 0 1-1.6 1.6H5.5a1.6 1.6 0 0 1-1.6-1.6V5.8a1.6 1.6 0 0 1 1.6-1.6Z"/><path d="M14.4 4.3v4h4.1M7.6 12h6.6M7.6 15.6h6.6M7.6 8.4h2.6"/></svg>
+      콘텐츠 노트
     </button>
     <button class="tab" role="tab" id="tab-meeting" aria-controls="panel-meeting" aria-selected="false" data-tab="meeting" tabindex="-1">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6c0 3.8-3.6 6.9-8 6.9-1 0-2-.2-2.9-.5L4.2 20l1.2-3.3C4.5 15.4 4 13.6 4 11.9 4 8.1 7.6 5 12 5s8 3.1 8 6.6Z"/></svg>
@@ -107,6 +111,37 @@
       <div class="stat"><span>완료</span><b id="statDone">0</b></div>
       <div class="stat"><span>메모</span><b id="statMemo">0</b></div>
     </div>
+  </section>
+
+  <!-- 콘텐츠 노트 -->
+  <section class="panel" id="panel-content" role="tabpanel" aria-labelledby="tab-content" hidden>
+    <div class="card cn-hero">
+      <div class="cn-hero-top">
+        <span class="kicker">연두리 콘텐츠 기획실</span>
+        <span class="cn-source">Claude 아티팩트</span>
+      </div>
+      <h2 class="cn-title">연두리 콘텐츠 노트</h2>
+      <p class="cn-sub">캘린더 · 기획 · 편집 · 결과물 · 분석 · 자료모음 · 내 비서까지, 콘텐츠 기획이 한 노트에 모여 있어요.</p>
+      <ul class="cn-pills" aria-label="노트 안의 탭">
+        <li>캘린더</li><li>기획</li><li>편집</li><li>결과물</li><li>분석</li><li>자료모음</li><li>내 비서</li>
+      </ul>
+      <a class="cn-open" href="https://claude.ai/artifact/6K4zVEM9aDMjdiRe3UXktM#no_universal_links" target="_blank" rel="noopener noreferrer">
+        <span>연두리 콘텐츠 노트 열기</span>
+        <span class="cn-open-arrow" aria-hidden="true">→</span>
+      </a>
+      <p class="cn-hint">Claude에 로그인된 브라우저에서 새 창으로 열려요. 캘린더와 기획 내용은 그 노트 안에 저장돼요.</p>
+    </div>
+
+    <div class="card memo-card">
+      <div class="card-head"><h3>오늘의 콘텐츠 메모</h3><span class="count" id="cnCount"></span></div>
+      <form class="memo-form" id="cnForm">
+        <input id="cnInput" type="text" maxlength="120" placeholder="노트 열기 전에 떠오른 소재·할 일" aria-label="콘텐츠 메모 입력">
+        <button type="submit" aria-label="콘텐츠 메모 추가">＋</button>
+      </form>
+      <ul class="memo-list" id="cnList"></ul>
+    </div>
+
+    <p class="foot">메모는 이 브라우저에만 저장돼요 · 노트 자체는 Claude 아티팩트에 저장</p>
   </section>
 
   <!-- 회의실 -->
@@ -202,6 +237,6 @@
   <noscript><p class="foot">이 페이지는 자바스크립트가 필요해요.</p></noscript>
 </main>
 
-<script src="assets/js/app.js?v=20261127c"></script>
+<script src="assets/js/app.js?v=20261127d"></script>
 </body>
 </html>
