@@ -311,7 +311,7 @@
         </li>`).join('');
     }
     const left = cnNotes.filter((n) => !n.done).length;
-    $('#cnCount').textContent = left ? `${left}개 남음` : '모두 정리됨';
+    $('#cnCount').textContent = !cnNotes.length ? '' : (left ? `${left}개 남음` : '모두 정리됨');
   }
 
   /* ---------- export / import ---------- */
