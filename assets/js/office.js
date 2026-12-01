@@ -180,12 +180,29 @@
     }
     burstHearts();
     const lines = ['야옹~ 💛', '냥 (꼬리 살랑)', '골골골... 💤', '배 보여주는 중 🐾'];
-    say(lines[Math.floor(Math.random() * lines.length)], 3600);
+    catSay(lines[Math.floor(Math.random() * lines.length)]);
     const now = Date.now();
     if (now - catLogAt > 25000 && hooks.onCat) {
       catLogAt = now;
       hooks.onCat();
     }
+  }
+
+  let catBubbleEl = null;
+  function catSay(text) {
+    const stage = document.getElementById('mapInner');
+    if (!stage) return;
+    if (!catBubbleEl) {
+      catBubbleEl = document.createElement('div');
+      catBubbleEl.className = 'cat-bubble';
+      catBubbleEl.style.left = pctX(626) + '%';
+      catBubbleEl.style.top = pctY(666) + '%';
+      stage.appendChild(catBubbleEl);
+    }
+    catBubbleEl.textContent = text;
+    catBubbleEl.classList.add('show');
+    clearTimeout(catBubbleEl._t);
+    catBubbleEl._t = setTimeout(() => catBubbleEl.classList.remove('show'), 2600);
   }
 
   function burstHearts() {

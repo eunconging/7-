@@ -306,6 +306,29 @@ img { max-width: 100%; }
   border: 4px solid transparent; border-top-color: #fff;
 }
 
+.cat-bubble {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 4px 9px;
+  background: #fff;
+  border: 1.5px solid #E7D9BE;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+  z-index: 7;
+  box-shadow: 0 4px 10px -6px rgba(120, 95, 45, .5);
+}
+.cat-bubble.show { opacity: 1; }
+.cat-bubble::after {
+  content: ""; position: absolute; top: 100%; left: 50%;
+  margin-left: -4px; border: 4px solid transparent; border-top-color: #fff;
+}
+
 /* 고양이 반응 · 하트 */
 .hearts { position: absolute; transform: translate(-50%, -50%); pointer-events: none; z-index: 6; }
 .hearts span {
