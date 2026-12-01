@@ -236,7 +236,7 @@ img { max-width: 100%; }
 }
 .room-glow.on { opacity: 1; animation: march 1.4s linear infinite; }
 @keyframes march { to { stroke-dashoffset: -42; } }
-.room-tag rect { transition: fill .25s; }
+.room-tag rect { transition: fill .25s; stroke: #E7D9BE; stroke-width: 1.5; }
 .room-tag text { transition: fill .25s; }
 .room-tag.on rect { fill: var(--yellow-soft); }
 .room-tag.on text { fill: #7A5B12; }
