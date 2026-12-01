@@ -242,7 +242,7 @@ img { max-width: 100%; }
 .room-tag.on text { fill: #7A5B12; }
 
 /* 까미 */
-.kami {
+.kami-char {
   position: absolute;
   left: 0; top: 0;
   width: 5.4%;
@@ -263,7 +263,7 @@ img { max-width: 100%; }
   background: radial-gradient(ellipse at center, rgba(120, 95, 55, .3), rgba(120, 95, 55, 0) 70%);
   border-radius: 50%;
 }
-.kami.walking .kami-body img { animation: hop .3s infinite alternate ease-in-out; }
+.kami-char.walking .kami-body img { animation: hop .3s infinite alternate ease-in-out; }
 @keyframes hop {
   from { transform: translateY(0) rotate(-2deg); }
   to { transform: translateY(-9%) rotate(2deg); }
@@ -346,7 +346,7 @@ img { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cat-tail, .steam path, .kami.walking .kami-body img, .room-glow.on, .hearts span { animation: none !important; }
-  .kami { transition-duration: .01s !important; }
+  .kami-char { transition-duration: .01s !important; }
 }
 
 /* 지도 하단 */
