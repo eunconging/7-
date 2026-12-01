@@ -176,16 +176,9 @@
         return `<div class="msg-sys"><span>${esc(m.text)}</span></div>`;
       }
       if (m.from === 'user') {
-        return `<div class="msg user">
-          <div class="bubble">${esc(m.text)}
-            <span class="meta">${fmtTime(m.at)}<button type="button" class="mini" data-task-from="${m.id}">＋ 작업실</button></span>
-          </div>
-        </div>`;
+        return `<div class="msg user"><div class="bubble">${esc(m.text)}<span class="meta">${fmtTime(m.at)}<button type="button" class="mini" data-task-from="${m.id}">＋ 작업실</button></span></div></div>`;
       }
-      return `<div class="msg kami">
-        <div class="av"><img src="assets/img/kami.svg" alt=""></div>
-        <div class="bubble">${esc(m.text)}<span class="meta">까미 · ${fmtTime(m.at)}</span></div>
-      </div>`;
+      return `<div class="msg kami"><div class="av"><img src="assets/img/kami.svg" alt=""></div><div class="bubble">${esc(m.text)}<span class="meta">까미 · ${fmtTime(m.at)}</span></div></div>`;
     }).join('');
     scrollChat();
   }
