@@ -121,7 +121,7 @@
   }
 
   /* ---------- tabs ---------- */
-  const TAB_NAMES = ['map', 'content', 'meeting', 'workroom', 'status'];
+  const TAB_NAMES = ['map', 'content', 'reels', 'meeting', 'workroom', 'status'];
   function switchTab(name, focus) {
     if (!TAB_NAMES.includes(name)) name = 'map';
     $$('.tab').forEach((btn) => {
@@ -137,6 +137,7 @@
     });
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
     if (name === 'meeting') scrollChat();
+    if (name === 'reels') renderReels();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -314,9 +315,169 @@
     $('#cnCount').textContent = !cnNotes.length ? '' : (left ? `${left}개 남음` : '모두 정리됨');
   }
 
+  /* ---------- 파일럿 릴스 ---------- */
+  const RL_KEY = 'hyeonjeong-office:reels:v1';
+  const RL_PREP = [
+    { id: 'pro', text: '인스타를 프로페셔널 계정(크리에이터/비즈니스)으로 전환' },
+    { id: 'public', text: '공개 계정 · 팔로워 200명 이상인지 확인' },
+    { id: 'recommend', text: '설정 > 계정 상태에서 추천 가능 상태인지 확인' },
+    { id: 'switch', text: '릴스 올릴 때 파일럿(테스트) 스위치가 보이는지 확인' },
+    { id: 'skill', text: '내 컴퓨터 클로드 코드에 인스타그램 에이전트 스킬 설치', copy: 'https://github.com/ywn6002-pixel/instagram-agent-skill-ko\n\n이 스킬 설치하고, /ig-reel이 작동하는지 확인해 줘.' },
+    { id: 'voice', text: '~/.claude/instagram/voice.md에 내 말투·분야·타깃 채우기', copy: '내 릴스 대본 2~3개를 줄게. 이걸로 내 ~/.claude/instagram/voice.md 써줘.' }
+  ];
+  const RL_STEPS = [
+    { id: 'research', name: '리서치', desc: '내 분야에서 잘 되는 릴스 찾기', copy: '/ig-viral 내 분야 계정 중 요즘 잘 되는 릴스 분석해줘' },
+    { id: 'script', name: '대본', desc: '훅 3개 + 대본 + 비트 시트', copy: '/ig-reel 이 주제로 릴스 대본 써줘. 첫 문장만 다른 버전 3개로. 주제: ' },
+    { id: 'make', name: '제작', desc: '직접 촬영하거나, 녹음만 하고 클로드 코드로 모션그래픽' },
+    { id: 'post', name: '게시', desc: '인스타 앱에서 공유 직전 파일럿(테스트) 켜기 → 아래에 기록' },
+    { id: 'audit', name: '분석', desc: '24시간 뒤 인사이트 캡처해서 분석 맡기기', copy: '/ig-audit 뭐가 잘 됐고, 몇 초에서 넘겼는지 분석해줘' },
+    { id: 'improve', name: '개선', desc: '훅·첫 3초 고치고 다시 리서치로', copy: '분석 결과 반영해서 다음 대본 고쳐줘' }
+  ];
+  const RL_STATUS = { testing: '테스트 중', shared: '팔로워 공개', hold: '보류' };
+  const todayKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const numOrNull = (v) => (v === '' || v === null || v === undefined || !isFinite(Number(v)) ? null : Math.max(0, Number(v)));
+
+  function normalizeReels(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    const prep = {};
+    RL_PREP.forEach((p) => { prep[p.id] = !!(r.prep && r.prep[p.id]); });
+    const routine = { date: (r.routine && r.routine.date) || todayKey(), done: {} };
+    RL_STEPS.forEach((s) => { routine.done[s.id] = !!(r.routine && r.routine.done && r.routine.done[s.id]); });
+    const items = (Array.isArray(r.items) ? r.items : []).filter((i) => i && i.topic).map((i) => ({
+      id: i.id || uid(),
+      topic: String(i.topic).slice(0, 60),
+      hook: String(i.hook || '').slice(0, 100),
+      at: Number(i.at) || Date.now(),
+      views: numOrNull(i.views),
+      retention: numOrNull(i.retention),
+      drop: numOrNull(i.drop),
+      status: RL_STATUS[i.status] ? i.status : 'testing'
+    }));
+    return { prep, routine, items };
+  }
+
+  function loadReels() {
+    try { return normalizeReels(JSON.parse(localStorage.getItem(RL_KEY) || 'null')); }
+    catch (e) { return normalizeReels(null); }
+  }
+  let reels = loadReels();
+
+  function saveReels() {
+    try { localStorage.setItem(RL_KEY, JSON.stringify(reels)); }
+    catch (e) { toast('이 브라우저에는 저장할 수 없어요'); }
+  }
+
+  function copyText(text, msg) {
+    const done = () => toast(msg || '복사했어요. 클로드 코드에 붙여넣으세요');
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('복사하지 못했어요'); }
+      ta.remove();
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  function auditPrompt(i) {
+    const lines = [`/ig-audit 파일럿(테스트) 릴스 성과 분석해줘.`, `- 주제: ${i.topic}`, `- 훅(첫 문장): ${i.hook}`];
+    if (i.views !== null) lines.push(`- 조회수: ${i.views.toLocaleString('ko-KR')}`);
+    if (i.retention !== null) lines.push(`- 평균 시청 유지율: ${i.retention}%`);
+    if (i.drop !== null) lines.push(`- 많이 넘긴 지점: ${i.drop}초`);
+    const others = reels.items.filter((o) => o.id !== i.id && o.topic === i.topic && o.views !== null);
+    if (others.length) {
+      lines.push('- 같은 주제 다른 훅 비교:');
+      others.forEach((o) => lines.push(`  · "${o.hook}" → 조회수 ${o.views.toLocaleString('ko-KR')}${o.retention !== null ? `, 유지율 ${o.retention}%` : ''}`));
+    }
+    lines.push('뭐가 잘 됐고, 몇 초에서 넘겼는지, 다음엔 훅·첫 3초를 어떻게 고칠지 알려줘.');
+    return lines.join('\n');
+  }
+
+  function nextHookPrompt(i) {
+    return `/ig-reel "${i.topic}" 주제로 릴스 대본 다시 써줘. 지난 훅은 "${i.hook}"였고`
+      + (i.views !== null ? ` 조회수 ${i.views.toLocaleString('ko-KR')}` : '')
+      + (i.retention !== null ? `, 유지율 ${i.retention}%` : '')
+      + (i.drop !== null ? `, ${i.drop}초에서 많이 넘겼어` : '')
+      + '. 내용은 그대로 두고 첫 문장만 다른 버전 3개로.';
+  }
+
+  function renderReels() {
+    if (!$('#rlList')) return;
+    if (reels.routine.date !== todayKey()) {
+      reels.routine = { date: todayKey(), done: {} };
+      RL_STEPS.forEach((s) => { reels.routine.done[s.id] = false; });
+      saveReels();
+    }
+
+    const prepDone = RL_PREP.filter((p) => reels.prep[p.id]).length;
+    $('#rlPrepCount').textContent = prepDone === RL_PREP.length ? '준비 완료' : `${prepDone}/${RL_PREP.length}`;
+    $('#rlPrep').innerHTML = RL_PREP.map((p) => `
+      <li class="rl-check ${reels.prep[p.id] ? 'done' : ''}">
+        <button type="button" class="memo-check" data-rl-prep="${p.id}" aria-pressed="${reels.prep[p.id]}" aria-label="준비 완료 표시">✓</button>
+        <span class="rl-check-text">${esc(p.text)}</span>
+        ${p.copy ? `<button type="button" class="ibtn" data-rl-copy-prep="${p.id}">명령 복사</button>` : ''}
+      </li>`).join('');
+
+    const stepDone = RL_STEPS.filter((s) => reels.routine.done[s.id]).length;
+    $('#rlRoutineCount').textContent = `오늘 ${stepDone}/${RL_STEPS.length}`;
+    $('#rlRoutine').innerHTML = RL_STEPS.map((s, n) => `
+      <li class="rl-step ${reels.routine.done[s.id] ? 'done' : ''}">
+        <button type="button" class="rl-num" data-rl-step="${s.id}" aria-pressed="${reels.routine.done[s.id]}" aria-label="${s.name} 완료 표시">${reels.routine.done[s.id] ? '✓' : n + 1}</button>
+        <div class="rl-step-body"><b>${s.name}</b><span>${esc(s.desc)}</span></div>
+        ${s.copy ? `<button type="button" class="ibtn" data-rl-copy-step="${s.id}">명령 복사</button>` : ''}
+      </li>`).join('');
+
+    const nowTs = Date.now();
+    const weekAgo = nowTs - 7 * 24 * HOUR;
+    $('#rlWeek').textContent = reels.items.filter((i) => i.at >= weekAgo).length;
+    $('#rlPending').textContent = reels.items.filter((i) => i.status === 'testing' && i.views === null && nowTs - i.at >= 24 * HOUR).length;
+    $('#rlShared').textContent = reels.items.filter((i) => i.status === 'shared').length;
+    const best = reels.items.reduce((m, i) => (i.views !== null && i.views > m ? i.views : m), -1);
+    $('#rlBest').textContent = best < 0 ? '–' : (best >= 10000 ? `${(best / 10000).toFixed(best >= 100000 ? 0 : 1)}만` : best.toLocaleString('ko-KR'));
+
+    $('#rlCount').textContent = reels.items.length ? `${reels.items.length}개` : '';
+    if (!reels.items.length) {
+      $('#rlList').innerHTML = '<li class="empty">파일럿으로 올린 릴스를 기록해 두면, 24시간 뒤 숫자를 넣고 훅끼리 비교할 수 있어요.</li>';
+      return;
+    }
+    $('#rlList').innerHTML = reels.items.map((i) => {
+      const age = nowTs - i.at;
+      const wait = age < 24 * HOUR ? `<span class="rl-wait">분석까지 ${Math.ceil((24 * HOUR - age) / HOUR)}시간</span>`
+        : (i.views === null && i.status === 'testing' ? '<span class="rl-wait due">숫자 넣을 시간</span>' : '');
+      const hot = i.views !== null && i.views >= 100000 ? '<span class="rl-hot">10만+ · 광고 후보</span>' : '';
+      return `<li class="rl-item" data-rl="${i.id}" data-status="${i.status}">
+        <div class="rl-item-top">
+          <div class="rl-item-title"><b>${esc(i.topic)}</b><span class="rl-hook">“${esc(i.hook)}”</span></div>
+          <button type="button" class="memo-del" data-rl-act="del" aria-label="기록 삭제">×</button>
+        </div>
+        <div class="rl-meta"><span class="cn-date">${cnDayFmt.format(new Date(i.at))}</span>${fmtTime(i.at)} ${wait}${hot}</div>
+        <div class="rl-nums">
+          <label>조회수<input type="number" inputmode="numeric" min="0" data-rl-field="views" value="${i.views ?? ''}" placeholder="–"></label>
+          <label>유지율 %<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-rl-field="retention" value="${i.retention ?? ''}" placeholder="–"></label>
+          <label>이탈 초<input type="number" inputmode="decimal" min="0" step="0.5" data-rl-field="drop" value="${i.drop ?? ''}" placeholder="–"></label>
+        </div>
+        <div class="rl-acts">
+          <div class="rl-seg" role="group" aria-label="상태">
+            ${Object.keys(RL_STATUS).map((k) => `<button type="button" data-rl-status="${k}" class="${i.status === k ? 'on' : ''}">${RL_STATUS[k]}</button>`).join('')}
+          </div>
+          <button type="button" class="ibtn" data-rl-act="audit">분석 요청 복사</button>
+          <button type="button" class="ibtn" data-rl-act="next">다음 훅 복사</button>
+        </div>
+      </li>`;
+    }).join('');
+  }
+
   /* ---------- export / import ---------- */
   function exportData() {
-    const payload = Object.assign({ app: '현정 오피스', exportedAt: new Date().toISOString() }, state);
+    const payload = Object.assign({ app: '현정 오피스', exportedAt: new Date().toISOString() }, state, { reels });
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const d = new Date();
     const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
@@ -338,6 +499,7 @@
         if (!data || typeof data !== 'object') throw new Error('empty');
         state = normalize(data);
         save();
+        if (data.reels) { reels = normalizeReels(data.reels); saveReels(); }
         renderAll();
         toast('기록을 불러왔어요');
       } catch (e) {
@@ -356,6 +518,7 @@
     renderMemos();
     renderKami();
     renderContent();
+    renderReels();
   }
 
   /* ---------- events ---------- */
@@ -543,6 +706,73 @@
     }
   });
 
+  // 파일럿 릴스
+  $('#rlForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const topic = $('#rlTopic').value.trim();
+    const hook = $('#rlHook').value.trim();
+    if (!topic || !hook) return;
+    reels.items.unshift({ id: uid(), topic, hook, at: Date.now(), views: null, retention: null, drop: null, status: 'testing' });
+    if (reels.items.length > 200) reels.items = reels.items.slice(0, 200);
+    reels.routine.done.post = true;
+    saveReels();
+    renderReels();
+    $('#rlHook').value = '';
+    $('#rlHook').focus();
+    toast('파일럿 기록을 남겼어요. 24시간 뒤에 숫자를 넣어 주세요');
+  });
+
+  $('#panel-reels').addEventListener('click', (e) => {
+    const t = e.target;
+    const prep = t.closest('[data-rl-prep]');
+    if (prep) { reels.prep[prep.dataset.rlPrep] = !reels.prep[prep.dataset.rlPrep]; saveReels(); renderReels(); return; }
+    const step = t.closest('[data-rl-step]');
+    if (step) { reels.routine.done[step.dataset.rlStep] = !reels.routine.done[step.dataset.rlStep]; saveReels(); renderReels(); return; }
+    const cp = t.closest('[data-rl-copy-prep]');
+    if (cp) { copyText(RL_PREP.find((p) => p.id === cp.dataset.rlCopyPrep).copy); return; }
+    const cs = t.closest('[data-rl-copy-step]');
+    if (cs) { copyText(RL_STEPS.find((s) => s.id === cs.dataset.rlCopyStep).copy); return; }
+
+    const li = t.closest('[data-rl]');
+    if (!li) return;
+    const item = reels.items.find((i) => i.id === li.dataset.rl);
+    if (!item) return;
+    const st = t.closest('[data-rl-status]');
+    if (st) {
+      item.status = st.dataset.rlStatus;
+      saveReels();
+      renderReels();
+      if (item.status === 'shared') toast('팔로워 공개로 표시했어요');
+      return;
+    }
+    const act = t.closest('[data-rl-act]');
+    if (!act) return;
+    if (act.dataset.rlAct === 'del') {
+      if (!confirm(`'${item.topic}' 기록을 지울까요?`)) return;
+      reels.items = reels.items.filter((i) => i.id !== item.id);
+      saveReels();
+      renderReels();
+      toast('기록을 지웠어요');
+    } else if (act.dataset.rlAct === 'audit') {
+      copyText(auditPrompt(item), '분석 요청을 복사했어요. 인사이트 캡처와 함께 붙여넣으세요');
+    } else if (act.dataset.rlAct === 'next') {
+      copyText(nextHookPrompt(item), '다음 훅 요청을 복사했어요');
+    }
+  });
+
+  $('#panel-reels').addEventListener('change', (e) => {
+    const field = e.target.dataset && e.target.dataset.rlField;
+    if (!field) return;
+    const li = e.target.closest('[data-rl]');
+    const item = li && reels.items.find((i) => i.id === li.dataset.rl);
+    if (!item) return;
+    let v = numOrNull(e.target.value);
+    if (field === 'retention' && v !== null) v = Math.min(100, v);
+    item[field] = v;
+    saveReels();
+    renderReels();
+  });
+
   // 데이터
   $('#exportBtn').addEventListener('click', exportData);
   $('#importBtn').addEventListener('click', () => $('#importFile').click());
@@ -555,6 +785,8 @@
     if (!confirm('모든 기록을 지우고 처음 상태로 돌아갈까요?')) return;
     state = defaults();
     save();
+    reels = normalizeReels(null);
+    saveReels();
     renderAll();
     toast('처음 상태로 돌아갔어요');
   });
