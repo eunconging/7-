@@ -181,7 +181,7 @@ img { max-width: 100%; }
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   gap: 14px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .map-card { display: flex; flex-direction: column; padding: 14px; min-width: 0; }
@@ -417,8 +417,9 @@ img { max-width: 100%; }
 .act:active { transform: scale(.97); }
 
 .chat-log {
-  flex: 1;
-  min-height: 200px;
+  flex: 1 1 auto;
+  min-height: 220px;
+  max-height: 360px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
