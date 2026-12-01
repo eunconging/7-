@@ -1,8 +1,9 @@
-/* 현정 오피스 — local-first 오피스 앱 */
+/* 현정 오피스 — 화면 · 대화 · 책꽂이 */
 (() => {
   'use strict';
 
   const KEY = 'hyeonjeong-office:v1';
+  const CN_KEY = 'hyeonjeong-office:content-note:v1';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -10,17 +11,15 @@
   const HOUR = 3600000;
 
   const KAMI = {
-    waiting: { label: '대기 중', badge: '까미 대기 중', title: '까미, 서재에서 대기 중이에요', note: '서재에서 책 읽으며 대기 중이에요. 지시만 기다릴게요!' },
-    working: { label: '작업 중', badge: '까미 작업 중', title: '까미, 지금 집중해서 작업 중이에요', note: '집중해서 일하는 중이에요. 급한 일은 회의실에 남겨 주세요.' },
-    resting: { label: '휴식 중', badge: '까미 휴식 중', title: '까미, 잠깐 쉬고 있어요', note: '따뜻한 차 한 잔 마시며 쉬는 중이에요. 곧 돌아올게요.' }
+    waiting: { label: '대기 중', note: '지시만 기다리고 있어요!' },
+    working: { label: '작업 중', note: '집중해서 일하는 중이에요.' },
+    resting: { label: '휴식 중', note: '잠깐 쉬고 있어요. 곧 돌아올게요.' }
   };
 
-  const ROOMS = {
-    desk: { icon: '📖', name: '서재 데스크', sub: '창가 스탠드 아래, 책과 노트가 놓인 현정님 자리예요. 까미가 옆 의자에서 기다리고 있어요.', status: '조명 켜짐', goto: 'status', cta: '비서현황 보기' },
-    meeting: { icon: '☕', name: '회의실', sub: '둥근 원목 테이블과 세이지 그린 체어. 지시와 대화를 남기는 방이에요.', status: '테이블 6석', goto: 'meeting', cta: '회의실 들어가기' },
-    workroom: { icon: '🗂', name: '작업실', sub: '노트북과 서류가 놓인 작업 데스크. 오늘 할 일이 이곳에 모여 있어요.', status: '', goto: 'workroom', cta: '작업실 들어가기' },
-    lounge: { icon: '🌿', name: '라운지', sub: '세이지 그린 소파와 노란 쿠션, 초록 화분이 가득한 라운지. 잠깐 쉬어가는 자리예요.', status: '따뜻한 조명', goto: 'status', cta: '메모 남기기' }
+  const ROOM_LABEL = {
+    office: '오픈형 사무실', meeting: '다용도 회의실', cafe: '셀프카페', lounge: '사랑방', play: '놀이공간'
   };
+  const ROOM_SHORT = { office: '사무실', meeting: '회의실', cafe: '셀프카페', lounge: '사랑방', play: '놀이공간' };
 
   const COLS = [
     { id: 'todo', name: '대기', next: 'doing', action: '시작' },
@@ -33,8 +32,7 @@
   function defaults() {
     return {
       version: 1,
-      room: 'desk',
-      kami: { status: 'waiting' },
+      mood: 'waiting',
       tasks: [
         { id: uid(), title: '블로그 글 3편 초안 다듬기', tag: '블로그', status: 'todo', createdAt: now - 5 * HOUR },
         { id: uid(), title: '건강검진 예약 날짜 확인', tag: '건강', status: 'todo', createdAt: now - 4 * HOUR },
@@ -46,12 +44,11 @@
       ],
       memos: [
         { id: uid(), text: '까미에게 블로그 초안 요청하기', done: false, createdAt: now - 2 * HOUR },
-        { id: uid(), text: '드레스 2부 피팅 날짜 정하기', done: false, createdAt: now - 6 * HOUR },
-        { id: uid(), text: '주말에 서재 조명 바꿔보기', done: true, createdAt: now - 28 * HOUR }
+        { id: uid(), text: '드레스 2부 피팅 날짜 정하기', done: false, createdAt: now - 6 * HOUR }
       ],
       chats: [
-        { id: uid(), from: 'kami', text: '어서 와요, 현정님. 오늘 서재 조명 다 켜 뒀어요. 창가 자리도 따뜻해요.', at: now - 40 * 60000 },
-        { id: uid(), from: 'kami', text: '할 일은 작업실에, 지시는 이 회의실에 남겨 주세요. 제가 하나씩 챙길게요.', at: now - 39 * 60000 }
+        { id: uid(), from: 'kami', text: '어서 와요, 현정님. 오늘부터 이 오피스에서 총총 걸어다닐게요.', at: now - 40 * 60000 },
+        { id: uid(), from: 'kami', text: '아래 버튼을 누르면 회의실·셀프카페·사랑방으로 바로 달려갈게요.', at: now - 39 * 60000 }
       ]
     };
   }
@@ -60,10 +57,10 @@
     const base = defaults();
     if (!raw || typeof raw !== 'object') return base;
     const arr = (v) => (Array.isArray(v) ? v : []);
+    const mood = (raw.kami && raw.kami.status) || raw.mood;
     return {
       version: 1,
-      room: ROOMS[raw.room] ? raw.room : 'desk',
-      kami: { status: KAMI[(raw.kami || {}).status] ? raw.kami.status : 'waiting' },
+      mood: KAMI[mood] ? mood : 'waiting',
       tasks: arr(raw.tasks).filter((t) => t && t.title).map((t) => ({
         id: t.id || uid(),
         title: String(t.title).slice(0, 120),
@@ -79,10 +76,10 @@
       })),
       chats: arr(raw.chats).filter((c) => c && c.text).map((c) => ({
         id: c.id || uid(),
-        from: c.from === 'user' ? 'user' : 'kami',
-        text: String(c.text).slice(0, 1500),
+        from: ['user', 'kami', 'sys'].includes(c.from) ? c.from : 'kami',
+        text: String(c.text).slice(0, 800),
         at: Number(c.at) || Date.now()
-      }))
+      })).slice(-200)
     };
   }
 
@@ -105,6 +102,7 @@
   const timeFmt = new Intl.DateTimeFormat('ko-KR', { hour: 'numeric', minute: '2-digit' });
   const fmtTime = (ts) => timeFmt.format(new Date(ts));
   const dayFmt = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const counts = () => ({
     todo: state.tasks.filter((t) => t.status === 'todo').length,
     doing: state.tasks.filter((t) => t.status === 'doing').length,
@@ -117,13 +115,14 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
   }
 
   /* ---------- tabs ---------- */
-  const TAB_NAMES = ['map', 'content', 'reels', 'meeting', 'workroom', 'status'];
+  const TABS = ['office', 'content', 'reels', 'workroom', 'status'];
   function switchTab(name, focus) {
-    if (!TAB_NAMES.includes(name)) name = 'map';
+    if (name === 'map' || name === 'meeting') name = 'office';
+    if (!TABS.includes(name)) name = 'office';
     $$('.tab').forEach((btn) => {
       const on = btn.dataset.tab === name;
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -136,77 +135,51 @@
       p.hidden = !on;
     });
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
-    if (name === 'meeting') scrollChat();
     if (name === 'reels') renderReels();
+    if (name === 'office' && window.Office) window.Office.resumeIdle();
+    else if (window.Office) window.Office.pauseIdle();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  /* ---------- map ---------- */
-  function renderMap() {
+  /* ---------- 오피스 화면 ---------- */
+  function setRoom(roomKey) {
+    const label = ROOM_LABEL[roomKey] || '오피스';
+    const short = ROOM_SHORT[roomKey] || '오피스';
+    $('#badgeText').textContent = '까미 · ' + short;
+    $('#nowWhere').innerHTML = `까미는 지금 <b>${esc(label)}</b>에 있어요`;
+    $('#chatWhere').textContent = `${label} · ${KAMI[state.mood].label}`;
+    $('#kamiNote').textContent = `${label}에서 ${KAMI[state.mood].note}`;
+    $$('.room-chip').forEach((b) => b.classList.toggle('on', b.dataset.room === roomKey));
+    $$('.room-glow').forEach((g) => g.classList.toggle('on', g.dataset.glow === roomKey));
+    $$('.room-tag').forEach((g) => g.classList.toggle('on', g.dataset.tag === roomKey));
+  }
+
+  function renderStats() {
     const c = counts();
-    $('#statTodo').textContent = c.todo;
-    $('#statDoing').textContent = c.doing;
-    $('#statDone').textContent = c.done;
-    $('#statMemo').textContent = state.memos.filter((m) => !m.done).length;
-    $('#chipTaskCount').textContent = c.todo + c.doing;
-    $('#todayLabel').textContent = dayFmt.format(new Date());
-
-    const k = KAMI[state.kami.status];
-    $('#heroTitle').textContent = k.title;
-    $('#chipStatus').textContent = k.label;
-    $('#badgeText').textContent = k.badge;
-    $('#statusBadge').dataset.state = state.kami.status;
-
-    $$('.hotspot, .room-chip').forEach((b) => b.classList.toggle('on', b.dataset.room === state.room));
-    renderRoomDetail(c);
+    if ($('#statTodo')) $('#statTodo').textContent = c.todo;
+    if ($('#statDoing')) $('#statDoing').textContent = c.doing;
+    if ($('#statDone')) $('#statDone').textContent = c.done;
+    if ($('#statMemo')) $('#statMemo').textContent = state.memos.filter((m) => !m.done).length;
   }
 
-  function renderRoomDetail(c) {
-    const room = ROOMS[state.room] || ROOMS.desk;
-    let status = room.status;
-    if (state.room === 'workroom') status = `대기 ${c.todo} · 진행 ${c.doing}`;
-    if (state.room === 'desk') status = KAMI[state.kami.status].label;
-    $('#roomDetail').innerHTML = `
-      <div class="rd-head">
-        <div>
-          <span class="kicker">지금 이 방</span>
-          <h3 class="rd-title">${room.icon} ${room.name}</h3>
-          <p class="rd-sub">${room.sub}</p>
-        </div>
-        <span class="rd-status"><i class="dot"></i>${esc(status)}</span>
-      </div>
-      <div class="rd-foot">
-        <span class="muted">방을 눌러 다른 곳도 둘러보세요</span>
-        <button class="btn" type="button" data-goto="${room.goto}">${room.cta} →</button>
-      </div>`;
-  }
-
-  /* ---------- chat ---------- */
+  /* ---------- 채팅 ---------- */
   function scrollChat() {
     const log = $('#chatLog');
     if (log) log.scrollTop = log.scrollHeight;
   }
 
-  function kamiReply(text) {
-    const t = text;
-    let hint = '이 방은 기록용이라, 실제 처리는 앱에서 저에게 말해 주세요.';
-    if (/블로그|글|포스팅|원고/.test(t)) hint = '블로그 일이네요. 초안이 필요하면 앱에서 저에게 말해 주세요.';
-    else if (/병원|건강검진|예약|검진/.test(t)) hint = '예약 관련이면 앱에서 바로 확인해 드릴게요.';
-    else if (/결혼|웨딩|드레스|신혼|하객/.test(t)) hint = '웨딩 준비는 체크리스트로 같이 챙겨 볼게요.';
-    else if (/돈|세금|월세|구독|카드|연말정산/.test(t)) hint = '돈 관련은 놓치지 않게 챙겨 볼게요.';
-    else if (/운동|다이어트|승모근|자세/.test(t)) hint = '운동 기록도 같이 남겨 둘까요?';
-    return `적어 두었어요, 현정님. ${hint}`;
-  }
-
   function renderChat() {
     const log = $('#chatLog');
+    if (!log) return;
     log.innerHTML = state.chats.map((m) => {
-      const meta = `<span class="meta">${fmtTime(m.at)}`;
+      if (m.from === 'sys') {
+        return `<div class="msg-sys"><span>${esc(m.text)}</span></div>`;
+      }
       if (m.from === 'user') {
         return `<div class="msg user">
-          <div class="bubble">${esc(m.text)}<span class="meta">${fmtTime(m.at)}
-            <button type="button" class="mini" data-task-from="${m.id}">＋ 작업실</button>
-          </span></div>
+          <div class="bubble">${esc(m.text)}
+            <span class="meta">${fmtTime(m.at)}<button type="button" class="mini" data-task-from="${m.id}">＋ 작업실</button></span>
+          </div>
         </div>`;
       }
       return `<div class="msg kami">
@@ -217,17 +190,190 @@
     scrollChat();
   }
 
-  function addChat(from, text) {
+  function addChat(from, text, silent) {
     state.chats.push({ id: uid(), from, text, at: Date.now() });
-    if (state.chats.length > 300) state.chats = state.chats.slice(-300);
+    if (state.chats.length > 200) state.chats = state.chats.slice(-200);
     save();
     renderChat();
-    renderMap();
+    if (!silent) scrollChat();
   }
 
-  /* ---------- board ---------- */
+  function typingOn() {
+    const log = $('#chatLog');
+    if (!log || $('#typing')) return;
+    const d = document.createElement('div');
+    d.className = 'msg kami';
+    d.id = 'typing';
+    d.innerHTML = '<div class="av"><img src="assets/img/kami.svg" alt=""></div><div class="bubble typing"><i></i><i></i><i></i></div>';
+    log.appendChild(d);
+    scrollChat();
+  }
+  function typingOff() {
+    const t = $('#typing');
+    if (t) t.remove();
+  }
+
+  /* ---------- 까미의 대답 ---------- */
+  const REPLIES = [
+    {
+      test: /블로그|포스팅|원고|글\s*써|글감/,
+      room: 'office',
+      bubble: '블로그 초안 자리 잡는 중 ✍️',
+      lines: [
+        '블로그 일이네요! 사무실 책상에 앉아서 초안 자리부터 잡아둘게요.',
+        '블로그 글은 사무실에서 집중해서 쓰는 게 좋아요. 자리 펴뒀어요 ✍️'
+      ]
+    },
+    {
+      test: /릴스|쇼츠|대본|편집|썸네일|콘텐츠|인스타|연두리/,
+      room: 'office',
+      bubble: '릴스 기획 노트 펼치는 중 🎬',
+      lines: [
+        '릴스요? 사무실에서 기획 노트 펼쳐두고 기다릴게요. 대본은 앱에서 저한테 말해 주면 바로 써드려요.',
+        '콘텐츠 일은 사무실 자리에서! 오늘은 어떤 주제로 갈까요?'
+      ]
+    },
+    {
+      test: /회의|안건|미팅|보고|브리핑/,
+      room: 'meeting',
+      bubble: '회의 준비 끝!',
+      lines: [
+        '회의 소집이요! 회의실로 가서 테이블 펴두고 안건 세 개로 정리해둘게요.',
+        '회의실로 총총. 화이트보드랑 모니터 다 켜뒀어요 📢'
+      ]
+    },
+    {
+      test: /커피|쉬|휴식|힘들|피곤|잠깐|졸려/,
+      room: 'cafe',
+      bubble: '잠시 커피 타임 ☕',
+      lines: [
+        '잠깐 쉬어요, 현정님. 셀프카페에서 따뜻한 라떼 한 잔 내릴게요 ☕',
+        '쉬는 것도 일이에요. 카페로 가서 한 모금 하고 올게요.'
+      ]
+    },
+    {
+      test: /고양이|냥이|냥|캣/,
+      room: 'lounge',
+      bubble: '냥이 쓰다듬는 중 🐱',
+      lines: [
+        '사랑방으로 갈게요. 턱시도 냥이가 러그 위에서 꼬리 살랑살랑하고 있어요 🐱',
+        '냥이 보러 가요! 오늘은 배를 보여주네요.'
+      ]
+    },
+    {
+      test: /놀|게임|한\s*판|스트레스|심심/,
+      room: 'play',
+      bubble: '한 판만! 🎮',
+      lines: [
+        '놀이공간으로! 보드게임 한 판 두고 올게요 🎮',
+        '잠깐 머리 식히러 놀이공간 갈게요. 오락기도 있어요!'
+      ]
+    },
+    {
+      test: /결혼|웨딩|드레스|신혼|청첩장|하객/,
+      room: 'meeting',
+      bubble: '웨딩 체크리스트 펼치는 중 💍',
+      lines: [
+        '웨딩 준비는 회의실에서 체크리스트로 쭉 훑어볼게요. 하나씩 짚어드릴게요 💍',
+        '회의실로 가서 웨딩 체크리스트 펼쳐둘게요. 드레스·청첩장·본식 순서로 볼까요?'
+      ]
+    },
+    {
+      test: /운동|다이어트|승모근|헬스|스트레칭|자세/,
+      room: 'play',
+      bubble: '몸 풀고 올게요 🧘',
+      lines: [
+        '놀이공간에서 잠깐 스트레칭하고 올게요. 승모근은 천천히 풀어야 해요 🧘',
+        '몸 풀기 한 판! 어깨 돌리고 올게요.'
+      ]
+    },
+    {
+      test: /돈|세금|구독|카드|연말정산|월세|적금/,
+      room: 'office',
+      bubble: '가계부 정리 중 🧾',
+      lines: [
+        '돈 관련은 사무실에서 장부 펼쳐둘게요. 놓치는 구독 없이 한 번 훑어볼까요? 🧾',
+        '사무실로 가서 정리해둘게요. 연말정산 서류도 같이 볼 수 있어요.'
+      ]
+    },
+    {
+      test: /할\s*일|투두|체크|정리|목록/,
+      room: 'office',
+      bubble: '할 일 목록 정리 중 📋',
+      lines: [
+        '사무실 책상에서 오늘 할 일부터 줄 세워둘게요 📋',
+        '할 일 정리하러 사무실로 갈게요. 급한 것부터 위로 올려둘게요.'
+      ]
+    },
+    {
+      test: /고마워|사랑|보고싶|귀여|예뻐/,
+      room: 'lounge',
+      bubble: '히히 🐱',
+      lines: [
+        '히히, 저도 현정님 옆이 제일 좋아요. 사랑방에서 냥이랑 같이 있을게요 🐱',
+        '칭찬 감사해요! 기분 좋아서 사랑방까지 총총 걸어갈게요.'
+      ]
+    }
+  ];
+
+  function decide(text) {
+    const hit = REPLIES.find((r) => r.test.test(text));
+    if (hit) return { room: hit.room, bubble: hit.bubble, reply: pick(hit.lines) };
+    return {
+      room: 'office',
+      bubble: '확인 중... 📋',
+      lines: null,
+      reply: pick([
+        '적어 두었어요. 사무실로 가서 메모 옆에 붙여둘게요 📌',
+        '사무실 책상에 올려뒀어요. 자세한 건 앱에서 저한테 말해 주면 바로 할게요.',
+        '받았어요! 할 일 보드에 옮겨둘까요? 아래 ＋작업실을 눌러도 돼요.'
+      ])
+    };
+  }
+
+  /* ---------- 원터치 액션 ---------- */
+  const ACTIONS = {
+    work: {
+      label: '💼 일하기', room: 'office',
+      say: '사무실 자리로 출근!',
+      log: '사무실 자리로 출근했어요. 오늘 할 일부터 훑어볼게요 📋'
+    },
+    meeting: {
+      label: '📢 회의 소집', room: 'meeting',
+      say: '회의실로 총총!',
+      log: '회의 소집! 회의실로 들어가서 테이블 펴고 안건 정리해둘게요 📢'
+    },
+    coffee: {
+      label: '☕ 커피 타임', room: 'cafe',
+      say: '잠시 커피 타임 ☕',
+      log: '셀프카페로 갑니다. 따뜻한 라떼 한 잔 내릴게요 ☕'
+    },
+    cat: {
+      label: '🐱 냥이 보기', room: 'lounge',
+      say: '냥이 보러 갈까요?',
+      log: '사랑방으로! 턱시도 냥이가 러그 위에서 기다리고 있어요 🐱'
+    },
+    play: {
+      label: '🎮 놀이공간', room: 'play',
+      say: '한 판만! 🎮',
+      log: '놀이공간으로 이동! 보드게임 꺼내두고 기다릴게요 🎮'
+    }
+  };
+
+  function runAction(key) {
+    const a = ACTIONS[key];
+    if (!a || !window.Office) return;
+    addChat('sys', a.label);
+    Office.go(a.room, { say: a.say, via: 'action' }).then(() => {
+      if (key === 'cat') Office.petCat();
+    });
+    setTimeout(() => addChat('kami', a.log), 520);
+  }
+
+  /* ---------- 작업실 ---------- */
   function renderBoard() {
     const board = $('#board');
+    if (!board) return;
     board.innerHTML = COLS.map((col) => {
       const items = state.tasks.filter((t) => t.status === col.id);
       const list = items.length ? items.map((t) => `
@@ -246,12 +392,13 @@
         ${list}
       </section>`;
     }).join('');
-    renderMap();
+    renderStats();
   }
 
-  /* ---------- memos ---------- */
+  /* ---------- 메모 ---------- */
   function renderMemos() {
     const list = $('#memoList');
+    if (!list) return;
     if (!state.memos.length) {
       list.innerHTML = '<li class="empty">아직 메모가 없어요. 한 줄 적어 두면 제가 기억할게요.</li>';
     } else {
@@ -264,17 +411,16 @@
     }
     const left = state.memos.filter((m) => !m.done).length;
     $('#memoCount').textContent = left ? `${left}개 남음` : '모두 정리됨';
-    renderMap();
+    renderStats();
   }
 
-  function renderKami() {
-    $$('.segmented button').forEach((b) => b.classList.toggle('on', b.dataset.status === state.kami.status));
-    $('#kamiNote').textContent = KAMI[state.kami.status].note;
-    renderMap();
+  function renderMood() {
+    $$('.segmented button').forEach((b) => b.classList.toggle('on', b.dataset.status === state.mood));
+    $('#kamiNote').textContent = `${ROOM_LABEL[Office.current()] || '오피스'}에서 ${KAMI[state.mood].note}`;
+    $('#chatWhere').textContent = `${ROOM_LABEL[Office.current()] || '오피스'} · ${KAMI[state.mood].label}`;
   }
 
   /* ---------- 콘텐츠 노트 메모 ---------- */
-  const CN_KEY = 'hyeonjeong-office:content-note:v1';
   let cnNotes = loadCn();
 
   function loadCn() {
@@ -475,6 +621,161 @@
     }).join('');
   }
 
+  /* ---------- 첨부파일 책꽂이 (IndexedDB) ---------- */
+  const DB_NAME = 'hyeonjeong-office-shelf';
+  const STORE = 'files';
+  const MAX_FILE = 20 * 1024 * 1024;
+  let memFallback = [];
+  let dbPromise = null;
+
+  function openDb() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) { reject(new Error('no-idb')); return; }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbPromise;
+  }
+
+  async function shelfAll() {
+    try {
+      const db = await openDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, 'readonly');
+        const req = tx.objectStore(STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) {
+      return memFallback.slice();
+    }
+  }
+
+  async function shelfPut(rec) {
+    try {
+      const db = await openDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put(rec);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) {
+      memFallback.push(rec);
+      throw e;
+    }
+  }
+
+  async function shelfDelete(id) {
+    try {
+      const db = await openDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) {
+      memFallback = memFallback.filter((f) => f.id !== id);
+    }
+  }
+
+  const sizeFmt = (n) => {
+    if (n < 1024) return n + 'B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(0) + 'KB';
+    return (n / 1024 / 1024).toFixed(1) + 'MB';
+  };
+
+  function kindOf(file) {
+    const type = file.type || '';
+    const name = (file.name || '').toLowerCase();
+    if (type.startsWith('image/')) return { key: 'img', icon: '🖼️', label: '이미지' };
+    if (type === 'application/pdf' || name.endsWith('.pdf')) return { key: 'pdf', icon: '📄', label: 'PDF' };
+    if (/sheet|excel|csv/.test(type) || /\.(xlsx?|csv)$/.test(name)) return { key: 'sheet', icon: '📊', label: '표' };
+    if (/word|document|hwp|text/.test(type) || /\.(docx?|hwp|hwpx|txt|md)$/.test(name)) return { key: 'doc', icon: '📝', label: '문서' };
+    if (/zip|compressed/.test(type) || /\.(zip|7z|tar|gz)$/.test(name)) return { key: 'zip', icon: '🗜️', label: '압축' };
+    return { key: 'etc', icon: '📎', label: '파일' };
+  }
+
+  let shelfFiles = [];
+
+  async function renderShelf() {
+    const shelf = $('#shelf');
+    if (!shelf) return;
+    shelfFiles = (await shelfAll()).sort((a, b) => (b.at || 0) - (a.at || 0));
+    $('#shelfCount').textContent = shelfFiles.length ? `${shelfFiles.length}권` : '0권';
+    if (!shelfFiles.length) {
+      shelf.innerHTML = `<div class="shelf-empty">
+        <span class="se-icon">📚</span>
+        <b>책꽂이가 비어 있어요</b>
+        <span>파일을 끌어다 놓거나 ＋ 파일 꽂기로 올려 보세요.<br>PDF·이미지·문서 다 꽂혀요.</span>
+      </div>`;
+      return;
+    }
+    shelf.innerHTML = shelfFiles.map((f) => {
+      const k = kindOf(f);
+      const d = new Date(f.at);
+      return `<article class="shelf-item" data-id="${f.id}" data-kind="${k.key}">
+        <span class="spine">${k.icon}</span>
+        <div class="si-main">
+          <b class="si-name" title="${esc(f.name)}">${esc(f.name)}</b>
+          <span class="si-meta">${k.label} · ${sizeFmt(f.size)} · ${cnDayFmt.format(d)}</span>
+        </div>
+        <div class="si-acts">
+          <button type="button" class="ibtn" data-shelf="open" aria-label="파일 열기">열기</button>
+          <button type="button" class="ibtn x" data-shelf="del" aria-label="책꽂이에서 빼기">×</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  async function addFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    let added = 0;
+    for (const file of files) {
+      if (file.size > MAX_FILE) {
+        toast(`'${file.name.slice(0, 16)}'은 20MB가 넘어 꽂지 못했어요`);
+        continue;
+      }
+      const rec = {
+        id: uid(), name: file.name, type: file.type, size: file.size,
+        at: Date.now(), blob: file
+      };
+      try {
+        await shelfPut(rec);
+        added += 1;
+      } catch (e) {
+        toast('이 브라우저에는 파일을 저장할 수 없어요');
+        break;
+      }
+    }
+    await renderShelf();
+    if (added) toast(`파일 ${added}권을 책꽂이에 꽂았어요`);
+  }
+
+  async function openShelfFile(id) {
+    const f = shelfFiles.find((x) => x.id === id);
+    if (!f) return;
+    const url = URL.createObjectURL(f.blob);
+    const w = window.open(url, '_blank', 'noopener');
+    if (!w) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = f.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
   /* ---------- export / import ---------- */
   function exportData() {
     const payload = Object.assign({ app: '현정 오피스', exportedAt: new Date().toISOString() }, state, { reels });
@@ -512,13 +813,14 @@
 
   /* ---------- render all ---------- */
   function renderAll() {
-    renderMap();
     renderChat();
     renderBoard();
     renderMemos();
-    renderKami();
+    renderMood();
     renderContent();
     renderReels();
+    renderStats();
+    setRoom(Office.current());
   }
 
   /* ---------- events ---------- */
@@ -527,23 +829,29 @@
     btn.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       e.preventDefault();
-      const i = TAB_NAMES.indexOf(btn.dataset.tab);
-      const next = (i + (e.key === 'ArrowRight' ? 1 : -1) + TAB_NAMES.length) % TAB_NAMES.length;
-      switchTab(TAB_NAMES[next], true);
+      const i = TABS.indexOf(btn.dataset.tab);
+      const next = (i + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+      switchTab(TABS[next], true);
     });
   });
 
   document.addEventListener('click', (e) => {
-    const goto = e.target.closest('[data-goto]');
-    if (goto) { switchTab(goto.dataset.goto); return; }
+    const act = e.target.closest('[data-act]');
+    if (act) { runAction(act.dataset.act); return; }
 
     const roomBtn = e.target.closest('[data-room]');
     if (roomBtn) {
-      state.room = roomBtn.dataset.room;
-      save();
-      renderMap();
+      const room = roomBtn.dataset.room;
+      if (room === Office.current()) {
+        Office.say(pick(IDLE_OF[room] || ['여기 있어요!']));
+      } else {
+        Office.go(room, { say: pick(IDLE_OF[room] || ['갑니다!']), via: 'map' });
+      }
       return;
     }
+
+    const cat = e.target.closest('#catFigure');
+    if (cat) { Office.petCat(); return; }
 
     const taskBtn = e.target.closest('[data-task-from]');
     if (taskBtn) {
@@ -563,9 +871,15 @@
     }
   });
 
-  $('#chipTasks').addEventListener('click', () => switchTab('workroom'));
+  const IDLE_OF = {
+    office: ['여기 사무실이에요!', '책상 정리하고 있어요 📋'],
+    meeting: ['회의실이에요. 앉으세요!', '안건 준비됐어요 📢'],
+    cafe: ['커피 한 잔 할까요? ☕', '오늘 원두 좋아요'],
+    lounge: ['냥이가 여기 있어요 🐱', '소파 포근해요'],
+    play: ['한 판 하실래요? 🎮', '보드게임 준비 완료']
+  };
 
-  // 회의실
+  // 채팅
   const chatForm = $('#chatForm');
   const chatInput = $('#chatInput');
   chatInput.addEventListener('input', () => {
@@ -586,19 +900,13 @@
     chatInput.value = '';
     chatInput.style.height = 'auto';
 
-    const log = $('#chatLog');
-    const typing = document.createElement('div');
-    typing.className = 'msg kami';
-    typing.id = 'typing';
-    typing.innerHTML = '<div class="av"><img src="assets/img/kami.svg" alt=""></div><div class="bubble">까미가 적는 중…</div>';
-    log.appendChild(typing);
-    scrollChat();
-
+    const answer = decide(text);
+    typingOn();
     setTimeout(() => {
-      const t = $('#typing');
-      if (t) t.remove();
-      addChat('kami', kamiReply(text));
-    }, 620);
+      typingOff();
+      addChat('kami', answer.reply);
+      Office.go(answer.room, { say: answer.bubble, via: 'chat' });
+    }, 620 + Math.random() * 420);
   });
 
   // 작업실
@@ -667,9 +975,9 @@
   // 비서 상태
   $$('.segmented button').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.kami.status = btn.dataset.status;
+      state.mood = btn.dataset.status;
       save();
-      renderKami();
+      renderMood();
       toast(`까미 상태를 '${KAMI[btn.dataset.status].label}'(으)로 바꿨어요`);
     });
   });
@@ -704,6 +1012,46 @@
       renderContent();
       toast('메모를 지웠어요');
     }
+  });
+
+  // 책꽂이
+  const shelfEl = $('#shelf');
+  $('#shelfAdd').addEventListener('click', () => $('#shelfFile').click());
+  $('#shelfFile').addEventListener('change', (e) => {
+    addFiles(e.target.files);
+    e.target.value = '';
+  });
+  shelfEl.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-shelf]');
+    if (!btn) return;
+    const item = btn.closest('[data-id]');
+    const id = item.dataset.id;
+    const f = shelfFiles.find((x) => x.id === id);
+    if (btn.dataset.shelf === 'open') {
+      openShelfFile(id);
+    } else if (btn.dataset.shelf === 'del') {
+      if (!f) return;
+      if (!confirm(`'${f.name}'을 책꽂이에서 뺄까요?`)) return;
+      await shelfDelete(id);
+      await renderShelf();
+      toast('책꽂이에서 뺐어요');
+    }
+  });
+  ['dragenter', 'dragover'].forEach((ev) => {
+    shelfEl.addEventListener(ev, (e) => {
+      e.preventDefault();
+      shelfEl.classList.add('dragging');
+    });
+  });
+  ['dragleave', 'drop'].forEach((ev) => {
+    shelfEl.addEventListener(ev, (e) => {
+      e.preventDefault();
+      if (ev === 'dragleave' && e.relatedTarget && shelfEl.contains(e.relatedTarget)) return;
+      shelfEl.classList.remove('dragging');
+    });
+  });
+  shelfEl.addEventListener('drop', (e) => {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
   });
 
   // 파일럿 릴스
@@ -793,10 +1141,16 @@
 
   window.addEventListener('hashchange', () => {
     const name = location.hash.replace('#', '');
-    if (TAB_NAMES.includes(name)) switchTab(name);
+    if (TABS.includes(name) || name === 'map' || name === 'meeting') switchTab(name);
   });
 
   /* ---------- boot ---------- */
+  Office.init({
+    onRoom: (room) => setRoom(room),
+    onCat: () => addChat('kami', '냥이 쓰다듬는 중 🐱 (꼬리 살랑살랑)')
+  });
   renderAll();
-  switchTab(location.hash.replace('#', '') || 'map');
+  renderShelf();
+  switchTab(location.hash.replace('#', '') || 'office');
+  $('#todayLabel') && ($('#todayLabel').textContent = dayFmt.format(new Date()));
 })();

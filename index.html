@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>현정 오피스</title>
-<meta name="description" content="현정님 전용 서재 작업실 · 까미 비서 대기 중">
-<meta name="theme-color" content="#FFFCF3">
+<meta name="description" content="까미가 총총 걸어다니는 현정님 전용 2D 비서실">
+<meta name="theme-color" content="#FBF3E2">
 <link rel="icon" href="assets/img/kami.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="현정 오피스">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20261201a">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css?v=20261201b">
 </head>
 <body>
 <main class="app">
@@ -24,16 +24,16 @@
       <div class="avatar"><img src="assets/img/kami.svg" alt="까미"></div>
       <div>
         <h1>현정 오피스</h1>
-        <p>현정님 전용 서재 작업실 · 까미 대기 중</p>
+        <p>까미가 총총 걸어다니는 비서실</p>
       </div>
     </div>
-    <span class="badge" id="statusBadge" data-state="waiting"><i class="dot"></i><span id="badgeText">까미 대기 중</span></span>
+    <span class="badge" id="statusBadge" data-state="working"><i class="dot"></i><span id="badgeText">까미 · 사무실</span></span>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="오피스 메뉴">
-    <button class="tab" role="tab" id="tab-map" aria-controls="panel-map" aria-selected="true" data-tab="map">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.6 9 4l6 2.6L21 4v13.4L15 20l-6-2.6L3 20Z"/><path d="M9 4v13.4M15 6.6V20"/></svg>
-      오피스 맵
+    <button class="tab" role="tab" id="tab-office" aria-controls="panel-office" aria-selected="true" data-tab="office">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2 12 3.6l9 5.6V20a1 1 0 0 1-1 1h-5.4v-5.6H9.4V21H4a1 1 0 0 1-1-1Z"/></svg>
+      오피스
     </button>
     <button class="tab" role="tab" id="tab-content" aria-controls="panel-content" aria-selected="false" data-tab="content" tabindex="-1">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4.2h9.2l4 4v11.6a1.6 1.6 0 0 1-1.6 1.6H5.5a1.6 1.6 0 0 1-1.6-1.6V5.8a1.6 1.6 0 0 1 1.6-1.6Z"/><path d="M14.4 4.3v4h4.1M7.6 12h6.6M7.6 15.6h6.6M7.6 8.4h2.6"/></svg>
@@ -42,10 +42,6 @@
     <button class="tab" role="tab" id="tab-reels" aria-controls="panel-reels" aria-selected="false" data-tab="reels" tabindex="-1">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4"/><path d="M3.8 8.6h16.4M9 3.9l2.4 4.6M14.6 3.9 17 8.5"/><path d="M10.4 11.6v5.2l4.3-2.6Z"/></svg>
       릴스
-    </button>
-    <button class="tab" role="tab" id="tab-meeting" aria-controls="panel-meeting" aria-selected="false" data-tab="meeting" tabindex="-1">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6c0 3.8-3.6 6.9-8 6.9-1 0-2-.2-2.9-.5L4.2 20l1.2-3.3C4.5 15.4 4 13.6 4 11.9 4 8.1 7.6 5 12 5s8 3.1 8 6.6Z"/></svg>
-      회의실
     </button>
     <button class="tab" role="tab" id="tab-workroom" aria-controls="panel-workroom" aria-selected="false" data-tab="workroom" tabindex="-1">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="7.6" height="15" rx="2.2"/><rect x="13.4" y="4.5" width="7.1" height="9.4" rx="2.2"/></svg>
@@ -57,64 +53,472 @@
     </button>
   </nav>
 
-  <!-- 오피스 맵 -->
-  <section class="panel active" id="panel-map" role="tabpanel" aria-labelledby="tab-map">
-    <div class="card hero">
-      <div class="hero-top">
-        <span class="kicker">현정 오피스 본부</span>
-        <span class="hero-date" id="todayLabel"></span>
-      </div>
-      <h2 class="hero-title" id="heroTitle">까미, 서재에서 대기 중이에요</h2>
-      <p class="hero-sub">방을 눌러 들어가 보세요. 방마다 까미가 안내해 줄게요.</p>
-      <div class="hero-chips">
-        <span class="chip chip-live"><i class="dot"></i><span id="chipStatus">대기 중</span></span>
-        <span class="chip">방 4곳</span>
-        <button type="button" class="chip chip-btn" id="chipTasks">오늘 할 일 <b id="chipTaskCount">0</b></button>
-      </div>
-    </div>
+  <!-- 오피스 -->
+  <section class="panel active" id="panel-office" role="tabpanel" aria-labelledby="tab-office">
 
-    <div class="card map-card">
-      <div class="map-head">
-        <div>
-          <span class="kicker">오피스 맵</span>
-          <h3>초록빛 서재, 한눈에</h3>
+    <div class="office-grid">
+
+      <!-- 평면도 -->
+      <div class="card map-card">
+        <div class="map-head">
+          <div>
+            <span class="kicker">오피스 맵</span>
+            <h2 class="map-title">5개 구역, 복도로 이어진 비서실</h2>
+          </div>
+          <span class="map-hint">방을 눌러도 불러요</span>
         </div>
-        <span class="map-hint">방을 눌러보세요</span>
+
+        <div class="map-scroll" id="mapScroll">
+          <div class="map-inner" id="mapInner">
+            <svg class="floor" viewBox="0 0 1200 800" role="img" aria-label="사무실·회의실·셀프카페·사랑방·놀이공간이 복도로 이어진 탑다운 평면도">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#D9EEF6"/><stop offset="1" stop-color="#EDF6EC"/>
+                </linearGradient>
+                <pattern id="planks" width="60" height="18" patternUnits="userSpaceOnUse">
+                  <path d="M0 18h60" stroke="#E7D5B2" stroke-width="1.4" opacity=".55"/>
+                </pattern>
+                <pattern id="tiles" width="36" height="36" patternUnits="userSpaceOnUse">
+                  <path d="M36 0H0v36" fill="none" stroke="#E6DCC4" stroke-width="1.2" opacity=".5"/>
+                </pattern>
+                <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#FFE9A8" stop-opacity=".85"/>
+                  <stop offset="70%" stop-color="#FFE9A8" stop-opacity=".25"/>
+                  <stop offset="100%" stop-color="#FFE9A8" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#8A7245" flood-opacity=".18"/>
+                </filter>
+
+                <!-- 책상 -->
+                <g id="desk">
+                  <rect x="0" y="8" width="120" height="48" rx="9" fill="#E7CB9E" stroke="#D2B183" stroke-width="2"/>
+                  <rect x="0" y="8" width="120" height="14" rx="7" fill="#EFD9B4"/>
+                  <rect x="12" y="0" width="48" height="13" rx="3" fill="#4A4740"/>
+                  <rect x="14" y="2" width="44" height="8" rx="2" fill="#9ED8C6"/>
+                  <rect x="72" y="18" width="34" height="24" rx="3" fill="#FFFDF6" stroke="#E0D0B2" stroke-width="1.5"/>
+                  <path d="M78 26h22M78 31h22M78 36h14" stroke="#D8C6A6" stroke-width="1.6" stroke-linecap="round"/>
+                  <circle cx="30" cy="34" r="7" fill="#F7CB45" stroke="#E2B334" stroke-width="1.5"/>
+                  <circle cx="30" cy="34" r="3.4" fill="#8B5E3C"/>
+                </g>
+                <!-- 의자 -->
+                <g id="chair">
+                  <ellipse cx="0" cy="0" rx="15" ry="12" fill="#9BBD83" stroke="#83A66E" stroke-width="2"/>
+                  <ellipse cx="0" cy="0" rx="8" ry="6" fill="#B7D3A2"/>
+                </g>
+                <!-- 화분 -->
+                <g id="plant">
+                  <ellipse cx="0" cy="16" rx="13" ry="4" fill="#7A6134" opacity=".12"/>
+                  <path d="M-11 8h22l-3.4 12h-15.2Z" fill="#DCA76D" stroke="#C79156" stroke-width="1.5"/>
+                  <ellipse cx="-7" cy="-2" rx="9" ry="5.5" fill="#8FB37C" transform="rotate(-32 -7 -2)"/>
+                  <ellipse cx="7" cy="-3" rx="9" ry="5.5" fill="#A2C48D" transform="rotate(28 7 -3)"/>
+                  <ellipse cx="0" cy="-9" rx="8" ry="6" fill="#7FA86A"/>
+                </g>
+                <!-- 책장 -->
+                <g id="shelf">
+                  <rect x="0" y="0" width="86" height="64" rx="5" fill="#D9B98C" stroke="#C3A176" stroke-width="2"/>
+                  <rect x="5" y="5" width="76" height="26" rx="2" fill="#F3E3C6"/>
+                  <rect x="5" y="35" width="76" height="24" rx="2" fill="#F3E3C6"/>
+                  <g>
+                    <rect x="9" y="8" width="7" height="20" rx="1.5" fill="#E4896F"/>
+                    <rect x="18" y="10" width="6" height="18" rx="1.5" fill="#8FB37C"/>
+                    <rect x="26" y="7" width="8" height="21" rx="1.5" fill="#F7CB45"/>
+                    <rect x="36" y="11" width="6" height="17" rx="1.5" fill="#7FA4C4"/>
+                    <rect x="44" y="9" width="7" height="19" rx="1.5" fill="#C99BC4"/>
+                    <rect x="53" y="12" width="6" height="16" rx="1.5" fill="#E4B36F"/>
+                    <rect x="61" y="8" width="7" height="20" rx="1.5" fill="#8FB37C"/>
+                    <rect x="10" y="38" width="6" height="18" rx="1.5" fill="#F7CB45"/>
+                    <rect x="18" y="40" width="7" height="16" rx="1.5" fill="#7FA4C4"/>
+                    <rect x="27" y="37" width="6" height="19" rx="1.5" fill="#E4896F"/>
+                  </g>
+                </g>
+                <!-- 모니터(회의실 벽면) -->
+                <g id="wallScreen">
+                  <rect x="0" y="0" width="150" height="18" rx="4" fill="#4A4740"/>
+                  <rect x="4" y="3" width="142" height="12" rx="2" fill="#9ED8C6"/>
+                  <path d="M14 9h40M60 9h26M92 9h44" stroke="#5FA894" stroke-width="2.4" stroke-linecap="round"/>
+                </g>
+              </defs>
+
+              <!-- 바탕 -->
+              <rect width="1200" height="800" fill="#EDDFC2"/>
+              <rect x="6" y="6" width="1188" height="788" rx="24" fill="#F8EDD8" stroke="#E0CCA6" stroke-width="3"/>
+
+              <!-- 창가 띠 -->
+              <g>
+                <rect x="40" y="16" width="1120" height="46" rx="10" fill="url(#skyGrad)" stroke="#D6E3D3" stroke-width="2"/>
+                <g fill="#CFE2D2">
+                  <rect x="120" y="40" width="34" height="22" rx="3"/><rect x="164" y="32" width="26" height="30" rx="3"/><rect x="198" y="44" width="40" height="18" rx="3"/>
+                  <rect x="520" y="38" width="30" height="24" rx="3"/><rect x="560" y="30" width="24" height="32" rx="3"/>
+                  <rect x="880" y="42" width="36" height="20" rx="3"/><rect x="926" y="34" width="26" height="28" rx="3"/>
+                </g>
+                <g fill="#FFFFFF" opacity=".85">
+                  <ellipse cx="300" cy="32" rx="26" ry="10"/><ellipse cx="322" cy="30" rx="18" ry="9"/>
+                  <ellipse cx="760" cy="30" rx="22" ry="9"/><ellipse cx="780" cy="28" rx="15" ry="8"/>
+                </g>
+                <g stroke="#D6E3D3" stroke-width="3">
+                  <path d="M400 16v46M800 16v46M1100 16v46M40 16v46"/>
+                </g>
+              </g>
+
+              <!-- 방 바닥 -->
+              <rect class="room-floor" data-floor="office" x="48" y="72" width="508" height="320" rx="12" fill="#FDF6E6"/>
+              <rect x="48" y="72" width="508" height="320" rx="12" fill="url(#planks)"/>
+              <rect class="room-floor" data-floor="meeting" x="572" y="72" width="580" height="320" rx="12" fill="#F2F7EA"/>
+              <rect x="572" y="72" width="580" height="320" rx="12" fill="url(#tiles)"/>
+              <rect class="room-floor" data-floor="corridor" x="48" y="404" width="1104" height="68" rx="10" fill="#F6E7C9"/>
+              <rect class="room-floor" data-floor="cafe" x="48" y="484" width="352" height="280" rx="12" fill="#FCF1E1"/>
+              <rect x="48" y="484" width="352" height="280" rx="12" fill="url(#planks)" opacity=".7"/>
+              <rect class="room-floor" data-floor="lounge" x="416" y="484" width="384" height="280" rx="12" fill="#FAF3E6"/>
+              <rect class="room-floor" data-floor="play" x="816" y="484" width="336" height="280" rx="12" fill="#F1F4E7"/>
+              <rect x="816" y="484" width="336" height="280" rx="12" fill="url(#tiles)" opacity=".7"/>
+
+              <!-- ===== 오픈형 사무실 ===== -->
+              <g class="room-art" data-art="office">
+                <!-- 벽시계 -->
+                <g filter="url(#softShadow)">
+                  <circle cx="506" cy="98" r="15" fill="#FFFDF6" stroke="#D9C6A0" stroke-width="3"/>
+                  <path d="M506 91v7l5 4" stroke="#8A7250" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                </g>
+                <!-- 책상 4개 -->
+                <use href="#desk" x="96" y="140" filter="url(#softShadow)"/>
+                <use href="#chair" x="156" y="212"/>
+                <use href="#desk" x="300" y="140" filter="url(#softShadow)"/>
+                <use href="#chair" x="360" y="212"/>
+                <use href="#desk" x="96" y="262" filter="url(#softShadow)"/>
+                <use href="#chair" x="156" y="334"/>
+                <use href="#desk" x="300" y="262" filter="url(#softShadow)"/>
+                <use href="#chair" x="360" y="334"/>
+                <!-- 책장 -->
+                <use href="#shelf" x="466" y="120" filter="url(#softShadow)"/>
+                <!-- 화분 -->
+                <use href="#plant" x="72" y="352"/>
+                <use href="#plant" x="528" y="352"/>
+                <use href="#plant" x="72" y="148"/>
+                <!-- 파일 캐비닛 -->
+                <g filter="url(#softShadow)">
+                  <rect x="214" y="352" width="76" height="34" rx="4" fill="#DCC7A4" stroke="#C8B08A" stroke-width="2"/>
+                  <path d="M222 362h60M222 372h60" stroke="#C0A77F" stroke-width="2.4" stroke-linecap="round"/>
+                </g>
+              </g>
+
+              <!-- ===== 다용도 회의실 ===== -->
+              <g class="room-art" data-art="meeting">
+                <use href="#wallScreen" x="772" y="84"/>
+                <g filter="url(#softShadow)">
+                  <rect x="946" y="84" width="150" height="18" rx="4" fill="#FFFDF6" stroke="#D9C6A0" stroke-width="2"/>
+                  <path d="M958 93h36M1002 93h30M1040 93h44" stroke="#E4896F" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M958 99h60" stroke="#7FA4C4" stroke-width="2.2" stroke-linecap="round"/>
+                </g>
+                <!-- 천장 조명 -->
+                <circle cx="862" cy="200" r="46" fill="url(#lampGlow)"/>
+                <circle cx="862" cy="200" r="16" fill="#FFF3CE" stroke="#E7CF94" stroke-width="2.5"/>
+                <!-- 회의 테이블 -->
+                <g filter="url(#softShadow)">
+                  <ellipse cx="862" cy="248" rx="136" ry="62" fill="#EBCFA4" stroke="#D3B183" stroke-width="3"/>
+                  <ellipse cx="862" cy="248" rx="120" ry="50" fill="#F0DABA"/>
+                  <rect x="806" y="232" width="46" height="30" rx="3" fill="#FFFDF6" stroke="#E0D0B2" stroke-width="1.5"/>
+                  <path d="M814 240h30M814 247h30M814 253h18" stroke="#D8C6A6" stroke-width="1.8" stroke-linecap="round"/>
+                  <rect x="880" y="238" width="52" height="24" rx="3" fill="#FFFDF6" stroke="#E0D0B2" stroke-width="1.5"/>
+                  <path d="M888 246h36M888 253h24" stroke="#D8C6A6" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="944" cy="262" r="9" fill="#F7CB45" stroke="#E2B334" stroke-width="1.5"/>
+                </g>
+                <!-- 의자 -->
+                <g fill="#9BBD83" stroke="#83A66E" stroke-width="2">
+                  <rect x="792" y="176" width="44" height="24" rx="10" transform="rotate(-6 814 188)"/>
+                  <rect x="890" y="176" width="44" height="24" rx="10" transform="rotate(6 912 188)"/>
+                  <rect x="694" y="234" width="42" height="24" rx="10" transform="rotate(-84 715 246)"/>
+                  <rect x="988" y="234" width="42" height="24" rx="10" transform="rotate(84 1009 246)"/>
+                  <rect x="792" y="300" width="44" height="24" rx="10" transform="rotate(6 814 312)"/>
+                  <rect x="890" y="300" width="44" height="24" rx="10" transform="rotate(-6 912 312)"/>
+                </g>
+                <use href="#plant" x="606" y="348"/>
+                <use href="#plant" x="1120" y="120"/>
+                <use href="#plant" x="606" y="118"/>
+              </g>
+
+              <!-- ===== 복도 ===== -->
+              <g class="room-art" data-art="corridor">
+                <rect x="120" y="424" width="960" height="28" rx="14" fill="#E9F0DE" stroke="#DAE5C9" stroke-width="2"/>
+                <path d="M150 438h88M270 438h88M390 438h88M510 438h88M630 438h88M750 438h88M870 438h88M990 438h60" stroke="#CBDCB6" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 12"/>
+                <use href="#plant" x="70" y="442"/>
+                <use href="#plant" x="1130" y="442"/>
+                <!-- 벽면 액자 -->
+                <g>
+                  <rect x="430" y="392" width="34" height="12" rx="2" fill="#FFFDF6" stroke="#D9C6A0" stroke-width="2"/>
+                  <rect x="466" y="392" width="24" height="12" rx="2" fill="#FFF3CE" stroke="#D9C6A0" stroke-width="2"/>
+                  <rect x="498" y="392" width="30" height="12" rx="2" fill="#E7F0DD" stroke="#D9C6A0" stroke-width="2"/>
+                </g>
+              </g>
+
+              <!-- ===== 셀프카페 ===== -->
+              <g class="room-art" data-art="cafe">
+                <!-- 메뉴판 -->
+                <g filter="url(#softShadow)">
+                  <rect x="246" y="496" width="84" height="36" rx="4" fill="#4F5B47"/>
+                  <path d="M256 508h42M256 516h54M256 523h28" stroke="#E7EFDC" stroke-width="2.6" stroke-linecap="round"/>
+                </g>
+                <!-- 카운터 -->
+                <g filter="url(#softShadow)">
+                  <rect x="60" y="558" width="48" height="152" rx="6" fill="#E2C193" stroke="#CBA878" stroke-width="2.5"/>
+                  <rect x="66" y="566" width="36" height="40" rx="4" fill="#4A4740"/>
+                  <rect x="70" y="570" width="28" height="12" rx="2" fill="#9ED8C6"/>
+                  <circle cx="84" cy="596" r="5" fill="#F7CB45"/>
+                  <path d="M66 620h36M66 640h36M66 660h36" stroke="#CBA878" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="84" cy="690" r="9" fill="#FFFDF6" stroke="#D5C3A0" stroke-width="1.6"/>
+                </g>
+                <!-- 김 모락모락 -->
+                <g class="steam" stroke="#C9BFAC" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".8">
+                  <path d="M92 552c-5-8 5-12 0-20"/>
+                  <path d="M104 554c-5-7 5-11 0-18"/>
+                </g>
+                <!-- 원형 테이블 1 -->
+                <g filter="url(#softShadow)">
+                  <circle cx="272" cy="612" r="36" fill="#EDD3AA" stroke="#D3B183" stroke-width="3"/>
+                  <circle cx="272" cy="612" r="24" fill="#F4E0C0"/>
+                  <circle cx="264" cy="606" r="7" fill="#FFFDF6"/>
+                  <circle cx="282" cy="616" r="6" fill="#F7CB45"/>
+                </g>
+                <g fill="#9BBD83" stroke="#83A66E" stroke-width="2">
+                  <circle cx="272" cy="556" r="11"/>
+                  <circle cx="326" cy="628" r="11"/>
+                  <circle cx="218" cy="628" r="11"/>
+                </g>
+                <!-- 원형 테이블 2 -->
+                <g filter="url(#softShadow)">
+                  <circle cx="268" cy="706" r="30" fill="#EDD3AA" stroke="#D3B183" stroke-width="3"/>
+                  <circle cx="268" cy="706" r="19" fill="#F4E0C0"/>
+                </g>
+                <g fill="#9BBD83" stroke="#83A66E" stroke-width="2">
+                  <circle cx="268" cy="660" r="10"/>
+                  <circle cx="314" cy="722" r="10"/>
+                  <circle cx="222" cy="722" r="10"/>
+                </g>
+                <use href="#plant" x="372" y="742"/>
+                <use href="#plant" x="372" y="522"/>
+              </g>
+
+              <!-- ===== 사랑방 ===== -->
+              <g class="room-art" data-art="lounge">
+                <!-- 러그 -->
+                <ellipse cx="588" cy="664" rx="152" ry="82" fill="#E9F0DE" stroke="#DAE5C9" stroke-width="2.5"/>
+                <ellipse cx="588" cy="664" rx="120" ry="60" fill="none" stroke="#D3E2BE" stroke-width="2.5" stroke-dasharray="9 9"/>
+                <!-- 소파 -->
+                <g filter="url(#softShadow)">
+                  <rect x="440" y="532" width="192" height="60" rx="14" fill="#A9C795" stroke="#8DAE79" stroke-width="2.5"/>
+                  <rect x="448" y="558" width="80" height="28" rx="9" fill="#BFD8AC"/>
+                  <rect x="536" y="558" width="80" height="28" rx="9" fill="#BFD8AC"/>
+                  <rect x="452" y="536" width="34" height="22" rx="7" fill="#F7CB45"/>
+                  <rect x="494" y="536" width="34" height="22" rx="7" fill="#FBE6A3"/>
+                  <rect x="440" y="532" width="18" height="60" rx="9" fill="#96B783"/>
+                  <rect x="614" y="532" width="18" height="60" rx="9" fill="#96B783"/>
+                </g>
+                <!-- 암체어 -->
+                <g filter="url(#softShadow)">
+                  <rect x="712" y="520" width="66" height="58" rx="14" fill="#C8A98B" stroke="#B08F70" stroke-width="2.5"/>
+                  <rect x="722" y="534" width="46" height="34" rx="10" fill="#DDC3AA"/>
+                </g>
+                <!-- 티테이블 -->
+                <g filter="url(#softShadow)">
+                  <ellipse cx="552" cy="644" rx="56" ry="27" fill="#E7CB9E" stroke="#D0B183" stroke-width="2.5"/>
+                  <rect x="524" y="634" width="26" height="18" rx="2" fill="#FFFDF6" stroke="#E0D0B2" stroke-width="1.4"/>
+                  <circle cx="570" cy="638" r="8" fill="#FFFDF6" stroke="#D5C3A0" stroke-width="1.6"/>
+                </g>
+                <!-- 스탠드 -->
+                <g>
+                  <circle cx="750" cy="648" r="46" fill="url(#lampGlow)"/>
+                  <circle cx="750" cy="648" r="13" fill="#FFF3CE" stroke="#E7CF94" stroke-width="2.5"/>
+                  <rect x="745" y="658" width="10" height="26" fill="#D9C6A0"/>
+                  <ellipse cx="750" cy="686" rx="18" ry="6" fill="#D9C6A0"/>
+                </g>
+                <use href="#plant" x="444" y="736"/>
+              </g>
+
+              <!-- ===== 놀이공간 ===== -->
+              <g class="room-art" data-art="play">
+                <!-- TV -->
+                <g filter="url(#softShadow)">
+                  <rect x="990" y="498" width="150" height="22" rx="5" fill="#4A4740"/>
+                  <rect x="994" y="501" width="142" height="14" rx="3" fill="#A9C795"/>
+                  <circle cx="1018" cy="530" r="7" fill="#8E8A83"/>
+                  <circle cx="1058" cy="530" r="7" fill="#8E8A83"/>
+                </g>
+                <!-- 오락기 -->
+                <g filter="url(#softShadow)">
+                  <rect x="826" y="560" width="46" height="72" rx="6" fill="#E4896F" stroke="#D07358" stroke-width="2.5"/>
+                  <rect x="832" y="568" width="34" height="24" rx="3" fill="#9ED8C6"/>
+                  <circle cx="842" cy="606" r="5" fill="#F7CB45"/>
+                  <circle cx="856" cy="606" r="5" fill="#FFFDF6"/>
+                </g>
+                <!-- 보드게임 테이블 -->
+                <g filter="url(#softShadow)">
+                  <ellipse cx="962" cy="646" rx="64" ry="40" fill="#EDD3AA" stroke="#D3B183" stroke-width="3"/>
+                  <rect x="934" y="628" width="56" height="36" rx="3" fill="#FFFDF6" stroke="#E0D0B2" stroke-width="1.5"/>
+                  <g>
+                    <circle cx="946" cy="638" r="4.5" fill="#E4896F"/>
+                    <circle cx="960" cy="638" r="4.5" fill="#8FB37C"/>
+                    <circle cx="974" cy="638" r="4.5" fill="#F7CB45"/>
+                    <circle cx="946" cy="654" r="4.5" fill="#7FA4C4"/>
+                    <circle cx="960" cy="654" r="4.5" fill="#C99BC4"/>
+                    <circle cx="974" cy="654" r="4.5" fill="#E4B36F"/>
+                  </g>
+                </g>
+                <!-- 빈백 -->
+                <g filter="url(#softShadow)">
+                  <ellipse cx="1046" cy="700" rx="34" ry="24" fill="#D7C4E4" stroke="#C4AFD4" stroke-width="2.5"/>
+                  <ellipse cx="1108" cy="676" rx="30" ry="22" fill="#F5D9A8" stroke="#E4C68D" stroke-width="2.5"/>
+                </g>
+                <use href="#shelf" x="1058" y="540" filter="url(#softShadow)"/>
+                <use href="#plant" x="840" y="742"/>
+              </g>
+
+              <!-- 방 라벨 -->
+              <g class="room-tags" font-size="21" font-weight="700">
+                <g class="room-tag" data-tag="office">
+                  <rect x="62" y="82" width="168" height="32" rx="16" fill="#FFFDF6" opacity=".92"/>
+                  <text x="80" y="104" fill="#5A4A36">🪴 오픈형 사무실</text>
+                </g>
+                <g class="room-tag" data-tag="meeting">
+                  <rect x="586" y="82" width="164" height="32" rx="16" fill="#FFFDF6" opacity=".92"/>
+                  <text x="604" y="104" fill="#5A4A36">📢 다용도 회의실</text>
+                </g>
+                <g class="room-tag" data-tag="cafe">
+                  <rect x="62" y="496" width="148" height="32" rx="16" fill="#FFFDF6" opacity=".92"/>
+                  <text x="80" y="518" fill="#5A4A36">☕ 셀프카페</text>
+                </g>
+                <g class="room-tag" data-tag="lounge">
+                  <rect x="430" y="496" width="130" height="32" rx="16" fill="#FFFDF6" opacity=".92"/>
+                  <text x="448" y="518" fill="#5A4A36">🛋 사랑방</text>
+                </g>
+                <g class="room-tag" data-tag="play">
+                  <rect x="830" y="496" width="132" height="32" rx="16" fill="#FFFDF6" opacity=".92"/>
+                  <text x="848" y="518" fill="#5A4A36">🎮 놀이공간</text>
+                </g>
+              </g>
+
+              <!-- 방 클릭 영역 + 활성 표시 -->
+              <g class="room-hits">
+                <rect class="room-glow" data-glow="office" x="48" y="72" width="508" height="320" rx="12"/>
+                <rect class="room-glow" data-glow="meeting" x="572" y="72" width="580" height="320" rx="12"/>
+                <rect class="room-glow" data-glow="cafe" x="48" y="484" width="352" height="280" rx="12"/>
+                <rect class="room-glow" data-glow="lounge" x="416" y="484" width="384" height="280" rx="12"/>
+                <rect class="room-glow" data-glow="play" x="816" y="484" width="336" height="280" rx="12"/>
+                <rect class="room-hit" data-room="office" x="48" y="72" width="508" height="320" rx="12" tabindex="0" role="button" aria-label="오픈형 사무실로 까미 부르기"/>
+                <rect class="room-hit" data-room="meeting" x="572" y="72" width="580" height="320" rx="12" tabindex="0" role="button" aria-label="다용도 회의실로 까미 부르기"/>
+                <rect class="room-hit" data-room="cafe" x="48" y="484" width="352" height="280" rx="12" tabindex="0" role="button" aria-label="셀프카페로 까미 부르기"/>
+                <rect class="room-hit" data-room="lounge" x="416" y="484" width="384" height="280" rx="12" tabindex="0" role="button" aria-label="사랑방으로 까미 부르기"/>
+                <rect class="room-hit" data-room="play" x="816" y="484" width="336" height="280" rx="12" tabindex="0" role="button" aria-label="놀이공간으로 까미 부르기"/>
+              </g>
+
+              <!-- 턱시도 고양이 (클릭 영역보다 위) -->
+              <g class="cat" id="catFigure" tabindex="0" role="button" aria-label="턱시도 고양이 쓰다듬기" transform="translate(626,702)">
+                <ellipse cx="0" cy="16" rx="21" ry="5" fill="#7A6134" opacity=".14"/>
+                <g class="cat-tail">
+                  <path d="M15 4c17 1 20-12 12-19" stroke="#33302D" stroke-width="7" fill="none" stroke-linecap="round"/>
+                </g>
+                <ellipse cx="0" cy="-2" rx="20" ry="17" fill="#33302D"/>
+                <ellipse cx="0" cy="4" rx="12" ry="11" fill="#FFFDF6"/>
+                <ellipse cx="-11" cy="11" rx="6" ry="3.6" fill="#FFFDF6"/>
+                <ellipse cx="11" cy="11" rx="6" ry="3.6" fill="#FFFDF6"/>
+                <g class="cat-head">
+                  <circle cx="-3" cy="-21" r="14.5" fill="#33302D"/>
+                  <path d="M-15 -29l-2.5-11 11 5Z" fill="#33302D"/>
+                  <path d="M9 -29l2.5-11-11 5Z" fill="#33302D"/>
+                  <ellipse cx="-8" cy="-21" rx="2.8" ry="3.6" fill="#F7CB45"/>
+                  <ellipse cx="2" cy="-21" rx="2.8" ry="3.6" fill="#F7CB45"/>
+                  <ellipse cx="-3" cy="-14" rx="6" ry="4.2" fill="#FFFDF6"/>
+                  <path d="M-3 -14v2.6" stroke="#E27C8A" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M-11 -13h-7M5 -13h7" stroke="#CFC6BA" stroke-width="1.3" stroke-linecap="round"/>
+                </g>
+              </g>
+
+              <!-- 문 -->
+              <g fill="#F3E4C4" pointer-events="none">
+                <rect x="270" y="390" width="30" height="16" rx="3"/>
+                <rect x="830" y="390" width="30" height="16" rx="3"/>
+                <rect x="185" y="470" width="30" height="16" rx="3"/>
+                <rect x="675" y="470" width="30" height="16" rx="3"/>
+                <rect x="955" y="470" width="30" height="16" rx="3"/>
+              </g>
+              <g class="doors" stroke="#D3B183" stroke-width="2.4" fill="none" pointer-events="none">
+                <path d="M300 392v12M270 392v12M270 392h30"/>
+                <path d="M860 392v12M830 392v12M830 392h30"/>
+                <path d="M215 472v12M185 472v12M185 472h30"/>
+                <path d="M705 472v12M675 472v12M675 472h30"/>
+                <path d="M985 472v12M955 472v12M955 472h30"/>
+              </g>
+            </svg>
+
+            <!-- 까미 -->
+            <div class="kami" id="kami" aria-live="off">
+              <div class="kami-bubble" id="kamiBubble" aria-live="polite"><span id="kamiBubbleText"></span></div>
+              <div class="kami-body" id="kamiBody"><img src="assets/img/kami.svg" alt="까미"></div>
+              <div class="kami-shadow"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-foot">
+          <span class="now" id="nowWhere">까미는 지금 <b>오픈형 사무실</b>에 있어요</span>
+          <div class="room-chips" role="group" aria-label="방 선택">
+            <button type="button" class="room-chip" data-room="office">🪴 사무실</button>
+            <button type="button" class="room-chip" data-room="meeting">📢 회의실</button>
+            <button type="button" class="room-chip" data-room="cafe">☕ 셀프카페</button>
+            <button type="button" class="room-chip" data-room="lounge">🛋 사랑방</button>
+            <button type="button" class="room-chip" data-room="play">🎮 놀이공간</button>
+          </div>
+        </div>
       </div>
-      <div class="map-frame" id="mapFrame">
-        <picture>
-          <source srcset="assets/img/office-map.webp" type="image/webp">
-          <img src="assets/img/office-map.jpg" width="1120" height="1120" alt="개나리색 조명과 초록 식물이 가득한 원목 서재 오피스 지도 일러스트">
-        </picture>
-        <button type="button" class="hotspot" data-room="desk" style="--x:33%;--y:44%">
-          <span class="hs-dot"></span><span class="hs-label">서재 데스크</span>
-        </button>
-        <button type="button" class="hotspot" data-room="meeting" style="--x:47%;--y:66%">
-          <span class="hs-dot"></span><span class="hs-label">회의실</span>
-        </button>
-        <button type="button" class="hotspot" data-room="workroom" style="--x:22%;--y:70%">
-          <span class="hs-dot"></span><span class="hs-label">작업실</span>
-        </button>
-        <button type="button" class="hotspot" data-room="lounge" style="--x:83%;--y:64%">
-          <span class="hs-dot"></span><span class="hs-label">라운지</span>
-        </button>
-      </div>
-      <div class="room-chips" role="group" aria-label="방 선택">
-        <button type="button" class="room-chip" data-room="desk">📖 서재 데스크</button>
-        <button type="button" class="room-chip" data-room="meeting">☕ 회의실</button>
-        <button type="button" class="room-chip" data-room="workroom">🗂 작업실</button>
-        <button type="button" class="room-chip" data-room="lounge">🌿 라운지</button>
-      </div>
+
+      <!-- 채팅 -->
+      <aside class="card chat-card">
+        <div class="chat-head">
+          <div class="chat-who">
+            <img src="assets/img/kami.svg" alt="">
+            <div>
+              <b>까미</b>
+              <span id="chatWhere">오픈형 사무실 · 대기 중</span>
+            </div>
+          </div>
+          <span class="live"><i></i>LIVE</span>
+        </div>
+
+        <div class="act-grid" role="group" aria-label="원터치 지시">
+          <button type="button" class="act" data-act="work"><span>💼</span>일하기</button>
+          <button type="button" class="act" data-act="meeting"><span>📢</span>회의 소집</button>
+          <button type="button" class="act" data-act="coffee"><span>☕</span>커피 타임</button>
+          <button type="button" class="act" data-act="cat"><span>🐱</span>냥이 보기</button>
+          <button type="button" class="act" data-act="play"><span>🎮</span>놀이공간</button>
+        </div>
+
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+        <form class="chat-form" id="chatForm">
+          <textarea id="chatInput" rows="1" maxlength="300" placeholder="까미에게 말 걸기 (예: 릴스 대본 정리해)" aria-label="까미에게 할 말"></textarea>
+          <button class="send-btn" type="submit" aria-label="보내기">↑</button>
+        </form>
+        <p class="chat-note">이 오피스는 재미로 만든 화면이에요 · 진짜 일은 앱에서 까미에게 말하면 돼요</p>
+      </aside>
     </div>
 
-    <div class="card room-detail" id="roomDetail" aria-live="polite"></div>
+    <!-- 첨부파일 책꽂이 -->
+    <section class="card shelf-card">
+      <div class="shelf-head">
+        <div>
+          <span class="kicker">서류 서랍</span>
+          <h3>📚 첨부파일 책꽂이</h3>
+        </div>
+        <div class="shelf-acts">
+          <span class="shelf-count" id="shelfCount">0권</span>
+          <button class="btn" type="button" id="shelfAdd">＋ 파일 꽂기</button>
+          <input type="file" id="shelfFile" multiple hidden>
+        </div>
+      </div>
+      <div class="shelf" id="shelf" aria-live="polite"></div>
+      <p class="shelf-hint">파일은 이 브라우저(IndexedDB)에만 저장돼요 · 여기로 끌어다 놓아도 꽂혀요</p>
+    </section>
 
-    <div class="stats">
-      <div class="stat"><span>대기</span><b id="statTodo">0</b></div>
-      <div class="stat"><span>진행 중</span><b id="statDoing">0</b></div>
-      <div class="stat"><span>완료</span><b id="statDone">0</b></div>
-      <div class="stat"><span>메모</span><b id="statMemo">0</b></div>
-    </div>
+    <p class="foot">현정 오피스 · 까미가 총총 걷는 초록빛 비서실</p>
   </section>
 
   <!-- 콘텐츠 노트 -->
@@ -236,36 +640,15 @@
     <p class="foot">릴스 기록은 이 브라우저에만 저장돼요 · 내보내기 파일에 함께 담겨요</p>
   </section>
 
-  <!-- 회의실 -->
-  <section class="panel" id="panel-meeting" role="tabpanel" aria-labelledby="tab-meeting" hidden>
-    <div class="card note-card">
-      <div class="note-icon">☕</div>
-      <div>
-        <h3>까미와의 회의실</h3>
-        <p>지시와 대화를 남기는 방이에요. 적은 내용은 이 브라우저에만 저장되고, 실제 처리는 앱에서 까미에게 말하면 돼요.</p>
-      </div>
-    </div>
-
-    <div class="chat-wrap">
-      <div class="chat-log" id="chatLog" aria-live="polite"></div>
-      <form class="chat-form" id="chatForm">
-        <textarea id="chatInput" rows="1" maxlength="1000" placeholder="까미에게 남길 지시나 메모" aria-label="지시나 메모 입력"></textarea>
-        <button class="send-btn" type="submit" aria-label="기록하기">↑</button>
-      </form>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h3>회의실 안내</h3></div>
-      <p class="muted">말풍선의 <b>＋ 작업실</b> 버튼을 누르면 그 지시가 작업실 할 일로 옮겨져요. 기록은 아래 비서·메모 탭에서 파일로 내보낼 수 있어요.</p>
-      <div class="data-actions">
-        <button class="btn ghost" type="button" data-goto="workroom">작업실 보기</button>
-        <button class="btn ghost" type="button" data-goto="status">백업 내보내기</button>
-      </div>
-    </div>
-  </section>
 
   <!-- 작업실 -->
   <section class="panel" id="panel-workroom" role="tabpanel" aria-labelledby="tab-workroom" hidden>
+    <div class="stats">
+      <div class="stat"><span>대기</span><b id="statTodo">0</b></div>
+      <div class="stat"><span>진행 중</span><b id="statDoing">0</b></div>
+      <div class="stat"><span>완료</span><b id="statDone">0</b></div>
+      <div class="stat"><span>메모</span><b id="statMemo">0</b></div>
+    </div>
     <form class="card add-task" id="taskForm">
       <label class="kicker" for="taskInput">새 할 일</label>
       <div class="add-row">
@@ -293,7 +676,7 @@
       <div class="kami-info">
         <span class="kicker">비서 현황</span>
         <h3>까미 <small>· 현정님 전용 비서</small></h3>
-        <p id="kamiNote">서재에서 책 읽으며 대기 중이에요.</p>
+        <p id="kamiNote">오픈형 사무실에서 대기 중이에요.</p>
       </div>
       <div class="segmented" role="group" aria-label="까미 상태 바꾸기">
         <button type="button" data-status="waiting" class="on">대기 중</button>
@@ -313,7 +696,7 @@
 
     <div class="card data-card">
       <div class="card-head"><h3>기록 보관</h3></div>
-      <p class="muted">모든 기록은 이 브라우저(localStorage)에만 저장돼요. 기기를 바꾸거나 백업하려면 내보내기로 파일을 받아 두세요.</p>
+      <p class="muted">모든 기록은 이 브라우저에만 저장돼요. 기기를 바꾸거나 백업하려면 내보내기로 파일을 받아 두세요.</p>
       <div class="data-actions">
         <button class="btn" type="button" id="exportBtn">내보내기 (JSON)</button>
         <button class="btn ghost" type="button" id="importBtn">불러오기</button>
@@ -322,13 +705,14 @@
       </div>
     </div>
 
-    <p class="foot">현정 오피스 · <b>까미</b>가 모시는 초록 서재</p>
+    <p class="foot">현정 오피스 · <b>까미</b>가 모시는 초록빛 비서실</p>
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <noscript><p class="foot">이 페이지는 자바스크립트가 필요해요.</p></noscript>
 </main>
 
-<script src="assets/js/app.js?v=20261201a"></script>
+<script src="assets/js/office.js?v=20261201b"></script>
+<script src="assets/js/app.js?v=20261201b"></script>
 </body>
 </html>
